@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Goes Where</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, funny everyday logic
+   IDEA a set of little top-down plans (a restaurant table, an apartment block, garden beds, a zoo map) you fill in with stickers
+   PICTURE the plan itself, with spots that light green or red as the rules are met or broken
+   COLOUR each setting brings its own: lacquer red for the restaurant, brick for the block, leaf green for the garden, sand for the zoo
+   TYPE Fredoka for titles and names, Inter for rules
+   LAYOUT laptop: plan left, rules right; phone: tabs, plan, waiting tray, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131314);--ink:light-dark(#18181b,#f2f1ee);--muted:light-dark(#5d5d64,#a7a7ae);--panel:light-dark(#f6f5f2,#1d1d20);--edge:light-dark(#dddbd5,#38383d);--ok:light-dark(#1f8a4c,#43b673);--bad:light-dark(#cc3326,#f06a5e);--acc:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nm{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--acc);color:#fff;transition:background .3s}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(30px,7.5vw,42px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}
+.top a{color:#fff;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:16px}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tab{min-height:54px;border-radius:10px;border:2px solid var(--edge);background:var(--bg);font-weight:600;line-height:1.15;padding:6px 8px;display:grid;place-items:center}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tab.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pz{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14px;color:var(--muted)}
+.pzb{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600;color:var(--ink)}
+.pzb.on{border-color:var(--ink)}
+.pzb.won{color:var(--ok)}
+</style>
+<header class="top" id="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Who Goes Where</h1><p id="sub">Put everyone in the right spot so every rule is happy.</p></div>
+</div></header>
+<main class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="pz" id="pz"></div>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding-top:16px;align-items:start}
+@media(max-width:780px){.game{grid-template-columns:minmax(0,1fr)}}
+.plan{position:relative;width:100%;max-width:520px;margin:0 auto;border-radius:18px;overflow:hidden}
+.bg{position:absolute;inset:0}
+.spot{position:absolute;transform:translate(-50%,-50%);width:27%;height:34%;border-radius:12px;border:2.5px dashed rgba(0,0,0,.28);background:rgba(255,255,255,.55);display:grid;place-items:center;padding:4px;text-align:center}
+.spot .tg{position:absolute;top:4px;left:6px;font-size:11px;font-weight:600;color:#3a3a3f;background:rgba(255,255,255,.85);padding:0 5px;border-radius:6px;pointer-events:none}
+.spot.filled{border-style:solid;border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.88)}
+.spot.good{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 40%,transparent)}
+.spot.bad{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 40%,transparent)}
+.spot.target{border-color:var(--acc);border-style:solid;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.04)}}
+.pc{display:grid;justify-items:center;gap:1px;color:#18181b}
+.pc .ic{font-size:30px;line-height:1}
+.pc .hn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka,sans-serif;font-size:19px}
+.pc .nm{font-size:13px;line-height:1.1}
+.pc .rl{font-size:11px;color:#55555c;line-height:1.1}
+.sel{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+.wait{margin-top:16px}
+.wait h2,.rules h2{margin:0 0 8px;font-size:19px}
+.tray{display:flex;gap:8px;flex-wrap:wrap;min-height:76px;padding:10px;border-radius:12px;background:var(--panel)}
+.wp{min-width:84px;min-height:70px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);padding:6px}
+.wp .pc{color:var(--ink)}.wp .pc .rl{color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+</style>
+  <div class="game">
+    <div>
+      <div class="plan" id="plan"></div>
+      <section class="wait"><h2>Waiting for a spot</h2><div class="tray" id="tray"></div><p class="hint" id="hint"></p></section>
+    </div>
+
+<style>
+.key{margin:0 0 10px;font-size:14px;color:var(--muted)}.key b{color:var(--ink)}
+.rules ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:10px 12px;border-radius:10px;background:var(--panel);border-left:4px solid var(--edge);font-size:15px}
+.rules li.t{border-left-color:var(--ok)}.rules li.f{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mk{font-weight:700;text-align:center}.rules li.t .mk{color:var(--ok)}.rules li.f .mk{color:var(--bad)}
+.stat{display:flex;gap:16px;margin:12px 0 0;font-size:15px;color:var(--muted)}.stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.win{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--acc)}
+.win h2{margin:0;font-size:24px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.foot{margin:28px 0 40px;font-size:13px;color:var(--muted)}
+</style>
+    <section class="rules">
+      <h2>The rules</h2>
+      <p class="key" id="key"></p>
+      <ul id="clues"></ul>
+      <div class="stat"><span>Moves <b id="moves">0</b></span><span>Rules met <b id="met">0/0</b></span></div>
+      <div class="ctrl"><button class="btn" id="reset" type="button">Start over</button></div>
+      <div id="win"></div>
+    </section>
+  </div>
+  <p class="foot">Test build. The 회식 etiquette rules are simplified for the puzzle, and the garden rules are gardening folklore, not science.</p>
+</main>
+
+<script>
+{
+const SC={
+hoesik:{name:'회식 night',sub:'Company dinner',spots:6,
+  pos:[[22,22],[50,22],[78,22],[22,78],[50,78],[78,78]],
+  lbl:['상석','','','','','door'],
+  tags:{honour:[0],door:[5],wall:[0,1,2],doorside:[3,4,5]},
+  adj:[[0,1],[1,2],[3,4],[4,5]],across:[[0,3],[1,4],[2,5]],above:[],floor:null,
+  key:'<b>Next to</b> = beside you on the same side. <b>Straight across</b> = facing you over the table. The <b>seat of honour (상석)</b> is the inner seat farthest from the door; the seat <b>by the door</b> is for the most junior person.',
+  pieces:{Kim:['김','Kim 부장','Department head','#3d5a80'],Park:['박','Park 차장','Deputy head','#7b2cbf'],Seo:['서','Seo 차장','Deputy head','#9b5de5'],Lee:['이','Lee 과장','Manager','#e07a5f'],Choi:['최','Choi 대리','Assistant manager','#2a9d8f'],Jung:['정','Jung 사원','Staff','#f4a261'],Han:['한','Han 인턴','Intern','#e76f51'],Yoon:['윤','Yoon 대리','Assistant manager','#06a77d']},
+  puzzles:[
+   {title:'Friday 회식',p:['Kim','Park','Lee','Choi','Jung','Han'],c:[
+    ['at','Kim','honour','Kim 부장 takes the seat of honour (상석).'],
+    ['at','Han','door','Han 인턴 sits by the door, to call the server and refill the side dishes.'],
+    ['adj','Park','Kim','Park 차장, the number two, sits right beside the boss.'],
+    ['across','Lee','Kim','Lee 과장 sits straight across from Kim 부장, ready to report on the quarter.'],
+    ['nadj','Choi','Lee','Choi 대리 and Lee 과장 argued about the slides today. Not side by side.']]},
+   {title:'Project launch dinner',p:['Kim','Seo','Lee','Choi','Jung','Han'],c:[
+    ['at','Kim','honour','Kim 부장 takes the seat of honour.'],
+    ['across','Seo','Kim','Seo 차장 sits straight across from Kim 부장.'],
+    ['nat','Jung','wall','Jung 사원 sits on the door side, ready to pour.'],
+    ['adj','Han','Jung','Han 인턴 sits next to Jung 사원, who is showing her the ropes.'],
+    ['nadj','Lee','Seo','Lee 과장 and Seo 차장 are competing for the same promotion. Keep them apart.'],
+    ['nat','Choi','door','Choi 대리 refuses the door seat. He did it for three years.']]},
+   {title:'Year-end party',p:['Kim','Park','Lee','Choi','Yoon','Han'],c:[
+    ['at','Kim','honour','Kim 부장 takes the seat of honour.'],
+    ['at','Han','door','The intern, Han, sits by the door.'],
+    ['nadj','Park','Kim','Park 차장 spent all day in meetings with Kim 부장 and wants a break: not beside him.'],
+    ['adj','Choi','Yoon','Choi 대리 and Yoon 대리 joined the same year and sit together.'],
+    ['across','Lee','Choi','Lee 과장 sits straight across from Choi 대리, his right hand.'],
+    ['nat','Yoon','wall','Yoon 대리 is on refill duty, so he sits on the door side.']]}
+  ]},
+apartment:{name:'Apartment block',sub:'Who lives where',spots:6,
+  pos:[[33,24],[67,24],[33,51],[67,51],[33,78],[67,78]],
+  lbl:['3F','3F','2F','2F','1F','1F'],
+  tags:{top:[0,1],ground:[4,5],left:[0,2,4],right:[1,3,5]},
+  adj:[[0,1],[2,3],[4,5]],across:[],above:[[0,2],[1,3],[2,4],[3,5]],floor:[3,3,2,2,1,1],
+  key:'<b>Next door</b> = the other flat on the same floor. <b>Directly above</b> = the flat right on top. There is no lift.',
+  pieces:{Drum:['🥁','Dae-ho','the drummer','#e5484d'],Baby:['👶','The Parks','new baby','#f5c524'],Cats:['🐈','Mrs Oh','six cats','#7c5cf0'],Nurse:['😴','Ji-woo','night-shift nurse','#3b82f6'],Student:['📚','Min','exam student','#12a9a0'],Grandpa:['🦮','Grandpa Yoon','old dog, bad knees','#8e6c4c'],Chef:['🍳','Sora','chef, cooks at 2am','#f28a2e']},
+  puzzles:[
+   {title:'Move-in day',p:['Drum','Baby','Cats','Nurse','Student','Grandpa'],c:[
+    ['at','Grandpa','ground','Grandpa Yoon has bad knees: ground floor only.'],
+    ['at','Student','top','Min wants the top floor, as far from noise as possible.'],
+    ['nabove','Drum','Baby','The drummer must not live directly above the baby.'],
+    ['nadj','Nurse','Drum','Ji-woo sleeps in the day. Not next door to the drummer.'],
+    ['nadj','Cats','Grandpa','Grandpa\'s dog barks at cats. Not next door to Mrs Oh.'],
+    ['above','Cats','Nurse','Mrs Oh lives directly above Ji-woo, who feeds the cats when she\'s away.'],
+    ['nat','Baby','top','The Parks can\'t carry a pram up to the top floor.'],
+    ['at','Drum','right','Dae-ho\'s drum kit only fits in a right-side flat (the bigger ones).']]},
+   {title:'Noise complaints',p:['Drum','Baby','Cats','Nurse','Chef','Grandpa'],c:[
+    ['at','Drum','ground','The drummer must live on the ground floor, by building rules.'],
+    ['nat','Grandpa','top','Grandpa Yoon can\'t manage stairs to the top floor.'],
+    ['nadj','Baby','Drum','The baby can\'t live next door to the drummer.'],
+    ['above','Chef','Nurse','Sora the chef lives directly above Ji-woo. They\'re both up all night anyway.'],
+    ['nadj','Cats','Chef','Mrs Oh\'s cats keep sneaking into Sora\'s kitchen. Not next door.'],
+    ['at','Cats','left','Mrs Oh needs a left-side flat, where the sun hits her cat tree.'],
+    ['adj','Grandpa','Drum','Grandpa Yoon is hard of hearing and doesn\'t mind living next door to the drummer.']]},
+   {title:'Exam season',p:['Student','Baby','Cats','Nurse','Chef','Grandpa'],c:[
+    ['nadj','Student','Baby','Min has exams. Not next door to the crying baby.'],
+    ['nabove','Chef','Student','Sora cooks at 2am. Not directly above Min.'],
+    ['higher','Student','Grandpa','Min lives on a higher floor than Grandpa Yoon.'],
+    ['at','Nurse','top','Ji-woo wants the top floor: blackout blinds and no footsteps overhead.'],
+    ['adj','Cats','Grandpa','Mrs Oh and Grandpa Yoon are old friends and live next door to each other.'],
+    ['nat','Baby','ground','The Parks want a higher floor, away from street noise.'],
+    ['at','Grandpa','left','Grandpa Yoon\'s flat is on the left, by the garden gate.'],
+    ['at','Chef','right','Sora needs a right-side flat, where the kitchen has an extractor fan.']]}
+  ]},
+garden:{name:'Garden beds',sub:'What grows where',spots:6,
+  pos:[[18,28],[50,28],[82,28],[18,72],[50,72],[82,72]],
+  lbl:['sun','sun','sun','shade','shade','shade'],
+  tags:{sun:[0,1,2],shade:[3,4,5],gate:[3],middle:[1,4]},
+  adj:[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]],across:[],above:[],floor:null,
+  key:'<b>Next to</b> = beds that share an edge (left, right, above or below, not diagonal). The top row is in full <b>sun</b>, the bottom row in <b>shade</b>.',
+  pieces:{Tomato:['🍅','Tomatoes','','#e5484d'],Basil:['🌿','Basil','','#46b450'],Carrot:['🥕','Carrots','','#f28a2e'],Onion:['🧅','Onions','','#c9a227'],Beans:['🫘','Beans','','#8e6c4c'],Lettuce:['🥬','Lettuce','','#7cc46b'],Sunflower:['🌻','Sunflowers','','#f5c524'],Berry:['🍓','Strawberries','','#e85aa8']},
+  puzzles:[
+   {title:'Spring planting',p:['Tomato','Basil','Carrot','Onion','Beans','Lettuce'],c:[
+    ['at','Tomato','sun','Tomatoes need full sun.'],
+    ['at','Lettuce','shade','Lettuce bolts in the heat: shade only.'],
+    ['adj','Basil','Tomato','Basil grows next to the tomatoes (they\'re friends).'],
+    ['nadj','Beans','Onion','Beans and onions don\'t get along. Keep them apart.'],
+    ['adj','Carrot','Onion','Carrots go next to onions, to confuse the carrot flies.'],
+    ['at','Beans','middle','The beans climb the trellis in the middle column.'],
+    ['at','Onion','sun','Onions want the sun.'],
+    ['nat','Carrot','gate','Carrots not by the gate: the neighbour\'s rabbit gets in there.']]},
+   {title:'Summer border',p:['Sunflower','Tomato','Basil','Berry','Lettuce','Beans'],c:[
+    ['at','Sunflower','sun','Sunflowers need the sun.'],
+    ['nadj','Sunflower','Tomato','Sunflowers would shade the tomatoes. Not side by side.'],
+    ['at','Berry','gate','Strawberries go by the gate, for easy picking.'],
+    ['adj','Lettuce','Berry','Lettuce goes next to the strawberries.'],
+    ['adj','Basil','Tomato','Basil stays next to the tomatoes.'],
+    ['at','Tomato','sun','Tomatoes need full sun.'],
+    ['nat','Beans','middle','No trellis this year: beans go on the edge.']]},
+   {title:'Allotment puzzle',p:['Carrot','Onion','Beans','Berry','Sunflower','Lettuce'],c:[
+    ['at','Sunflower','middle','The sunflowers go in the middle column, where the tall stakes are.'],
+    ['at','Sunflower','sun','…and they need the sun.'],
+    ['adj','Carrot','Onion','Carrots next to onions.'],
+    ['nadj','Beans','Onion','Beans and onions are kept apart.'],
+    ['at','Lettuce','shade','Lettuce in the shade.'],
+    ['nadj','Lettuce','Beans','The beans would smother the lettuce. Not next to each other.'],
+    ['at','Berry','sun','Strawberries need sun to ripen.']]}
+  ]},
+zoo:{name:'Zoo map',sub:'Who lives in which pen',spots:6,
+  pos:[[18,28],[50,28],[82,28],[18,72],[50,72],[82,72]],
+  lbl:['','pond','ice','','pond','entrance'],
+  tags:{pond:[1,4],cold:[2],entrance:[5],top:[0,1,2],bottom:[3,4,5]},
+  adj:[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]],across:[],above:[],floor:null,
+  key:'<b>Next to</b> = pens that share a fence (left, right, above or below, not diagonal). Pens marked <b>pond</b> have water, the <b>ice</b> pen is chilled, and one pen is by the <b>entrance</b>.',
+  pieces:{Lion:['🦁','Lions','','#f5a524'],Zebra:['🦓','Zebras','','#6b7280'],Penguin:['🐧','Penguins','','#3b82f6'],Monkey:['🐒','Monkeys','','#8e6c4c'],Elephant:['🐘','Elephants','','#9ca3af'],Snake:['🐍','Snakes','','#46b450'],Giraffe:['🦒','Giraffes','','#f5c524'],Flamingo:['🦩','Flamingos','','#e85aa8']},
+  puzzles:[
+   {title:'Opening day',p:['Lion','Zebra','Penguin','Monkey','Elephant','Snake'],c:[
+    ['at','Penguin','cold','Penguins need the ice pen.'],
+    ['at','Elephant','pond','Elephants need a pond to bathe in.'],
+    ['nadj','Lion','Zebra','Lions can\'t share a fence with zebras. Obviously.'],
+    ['nat','Snake','entrance','No snakes by the entrance. It scares the toddlers.'],
+    ['at','Monkey','entrance','The monkeys go by the entrance to greet visitors.'],
+    ['nadj','Snake','Monkey','The monkeys throw things at the snakes. Not neighbours.']]},
+   {title:'New arrivals',p:['Lion','Giraffe','Penguin','Flamingo','Elephant','Zebra'],c:[
+    ['at','Penguin','cold','Penguins in the ice pen.'],
+    ['at','Flamingo','pond','Flamingos need a pond.'],
+    ['at','Elephant','pond','So do the elephants.'],
+    ['nadj','Lion','Zebra','Lions and zebras: never neighbours.'],
+    ['nadj','Lion','Giraffe','Or lions and giraffes.'],
+    ['at','Giraffe','top','The giraffes need the tall pens on the top row.']]},
+   {title:'Renovation week',p:['Monkey','Snake','Penguin','Elephant','Giraffe','Lion'],c:[
+    ['at','Penguin','cold','Penguins in the ice pen.'],
+    ['at','Monkey','pond','The monkeys need a pond pen to splash in.'],
+    ['at','Lion','entrance','The lions are the star attraction: entrance pen.'],
+    ['adj','Giraffe','Elephant','The giraffes and elephants share a feeding platform: neighbours.'],
+    ['nat','Elephant','pond','Both ponds are being cleaned, so no elephants there this week.'],
+    ['nadj','Snake','Lion','The snakes get nervous next to the lions.']]}
+  ]}
+};
+const LOOK={
+ hoesik:{acc:'#b23a2e',ratio:'5/4',w:26,h:30,bg:'<svg viewBox="0 0 100 80" preserveAspectRatio="none" width="100%" height="100%"><rect width="100" height="80" fill="#efe2cc"/><rect width="100" height="9" fill="#a0522d"/><text x="50" y="6.3" text-anchor="middle" font-size="3.6" fill="#fff" font-family="Inter">wall</text><rect x="10" y="30" width="80" height="20" rx="2" fill="#6b3e26"/><rect x="11" y="31" width="78" height="18" rx="1.5" fill="#8b5a3c"/><text x="50" y="41.8" text-anchor="middle" font-size="3.6" fill="#f5e6d0" font-family="Fredoka,Inter">삼겹살 · 소주 · 맥주</text><rect x="94" y="54" width="6" height="22" fill="#5a3a22"/><text x="97" y="66" text-anchor="middle" font-size="3.2" fill="#fff" font-family="Inter" transform="rotate(90 97 66)">door</text></svg>'},
+ apartment:{acc:'#9c4a2f',ratio:'4/5',w:30,h:23,bg:'<svg viewBox="0 0 100 125" preserveAspectRatio="none" width="100%" height="100%"><rect width="100" height="125" fill="#cfe3f2"/><polygon points="6,14 50,2 94,14" fill="#7a3b26"/><rect x="8" y="14" width="84" height="104" fill="#c8755a"/><rect x="8" y="48" width="84" height="1.2" fill="#8a4b36"/><rect x="8" y="82" width="84" height="1.2" fill="#8a4b36"/><rect x="0" y="118" width="100" height="7" fill="#8fb36f"/><rect x="47" y="100" width="6" height="18" fill="#5a3a22"/></svg>'},
+ garden:{acc:'#3f7d3a',ratio:'3/2.3',w:27,h:36,bg:'<svg viewBox="0 0 100 77" preserveAspectRatio="none" width="100%" height="100%"><rect width="100" height="77" fill="#a6cf7f"/><rect width="100" height="38" fill="#c3e39a"/><rect y="38" width="100" height="39" fill="#86b06a"/><circle cx="92" cy="6" r="5" fill="#f9d548"/><rect x="0" y="62" width="4" height="15" fill="#8a6a47"/><text x="2" y="58" text-anchor="middle" font-size="3" fill="#2f4f20" font-family="Inter">gate</text></svg>'},
+ zoo:{acc:'#8a6a2f',ratio:'3/2.3',w:27,h:36,bg:'<svg viewBox="0 0 100 77" preserveAspectRatio="none" width="100%" height="100%"><rect width="100" height="77" fill="#e9dcb8"/><rect x="0" y="36" width="100" height="5" fill="#d8c79a"/><rect x="31" y="0" width="5" height="77" fill="#d8c79a"/><rect x="64" y="0" width="5" height="77" fill="#d8c79a"/><rect x="88" y="72" width="12" height="5" fill="#7a5a2a"/></svg>'}
+};
+const SPOTBG={hoesik:()=>'transparent',apartment:()=>'#fdf1d6',garden:()=>'#7a5233',zoo:(i,sc)=>sc.tags.pond.includes(i)?'#9fd3ef':sc.tags.cold&&sc.tags.cold.includes(i)?'#e6f4fb':'#d4c08a'};
+const $=id=>document.getElementById(id);
+const KEY='wgw-v1',START=new Date(2026,11,6),DAY=864e5;
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const has=(l,a,b)=>l.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+function ev(sc,c,so){
+  const a=so[c[1]];if(a==null)return null;
+  if(c[0]==='at')return sc.tags[c[2]].includes(a);if(c[0]==='nat')return !sc.tags[c[2]].includes(a);
+  const b=so[c[2]];if(b==null)return null;
+  switch(c[0]){case 'adj':return has(sc.adj,a,b);case 'nadj':return !has(sc.adj,a,b);case 'across':return has(sc.across,a,b);case 'nacross':return !has(sc.across,a,b);
+   case 'above':return sc.above.some(([u,l])=>u===a&&l===b);case 'nabove':return !sc.above.some(([u,l])=>u===a&&l===b);case 'higher':return sc.floor[a]>sc.floor[b]}
+  return null;
+}
+let S;
+function piece(sc,k){const d=sc.pieces[k];
+  if(S.key==='hoesik')return '<span class="pc"><span class="hn" style="background:'+d[3]+'">'+d[0]+'</span><span class="nm">'+d[1]+'</span></span>';
+  return '<span class="pc"><span class="ic em">'+d[0]+'</span><span class="nm">'+d[1]+'</span>'+(d[2]?'<span class="rl">'+d[2]+'</span>':'')+'</span>';
+}
+function init(key,i){
+  const sc=SC[key],pz=sc.puzzles[i];
+  S={key,i,sc,pz,spots:Array(sc.spots).fill(null),sel:null,moves:0,won:false};
+  const r=store[key+i];if(r&&r.spots){S.spots=r.spots;S.moves=r.moves||0;S.won=!!r.won}
+  const L=LOOK[key];document.documentElement.style.setProperty('--acc',L.acc);
+  render();
+}
+const seatOf=()=>{const m={};S.spots.forEach((k,i)=>{if(k)m[k]=i});return m};
+function render(){
+  const sc=S.sc,pz=S.pz,so=seatOf(),L=LOOK[S.key];
+  $('tabs').innerHTML=Object.entries(SC).map(([k,v])=>'<button type="button" class="tab'+(k===S.key?' on':'')+'" data-k="'+k+'">'+v.name+'<small>'+v.sub+'</small></button>').join('');
+  $('pz').innerHTML=('Puzzles:'+sc.puzzles.map((p,i)=>'<button type="button" class="pzb'+(i===S.i?' on':'')+(store[S.key+i]&&store[S.key+i].won?' won':'')+'" data-i="'+i+'">'+(i+1)+'. '+p.title+(store[S.key+i]&&store[S.key+i].won?' ✓':'')+'</button>').join(''));
+  $('sub').textContent=sc.name+': '+pz.title;
+  const res=pz.c.map(c=>ev(sc,c,so));
+  const status=k=>{const v=pz.c.map((c,j)=>(c[1]===k||c[2]===k)?res[j]:undefined).filter(x=>x!==undefined);return v.some(x=>x===false)?'bad':v.length&&v.every(x=>x===true)?'good':''};
+  $('plan').style.aspectRatio=L.ratio;
+  $('plan').innerHTML='<div class="bg">'+L.bg+'</div>'+sc.pos.map((p,i)=>{const k=S.spots[i],bgc=SPOTBG[S.key](i,sc);
+    return '<button type="button" class="spot'+(k?' filled '+status(k):'')+(!k&&S.sel?' target':'')+'" data-s="'+i+'" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+L.w+'%;height:'+L.h+'%;'+(!k&&bgc!=='transparent'?'background:'+bgc+';':'')+'" aria-label="'+(k?sc.pieces[k][1]:'Empty spot')+(sc.lbl[i]?', '+sc.lbl[i]:'')+'">'+(sc.lbl[i]?'<span class="tg">'+sc.lbl[i]+'</span>':'')+(k?'<span class="'+(S.sel===k?'sel':'')+'">'+piece(sc,k)+'</span>':'')+'</button>'}).join('');
+  const waiting=pz.p.filter(k=>so[k]==null);
+  $('tray').innerHTML=waiting.length?waiting.map(k=>'<button type="button" class="wp'+(S.sel===k?' sel':'')+'" data-k="'+k+'">'+piece(sc,k)+'</button>').join(''):'<span class="hint" style="margin:auto 0">Everyone has a spot.</span>';
+  $('hint').textContent=S.won?'All done!':S.sel?'Now tap an empty spot for '+sc.pieces[S.sel][1]+'.':'Tap someone, then tap an empty spot. Tap a placed one to pick it back up.';
+  $('key').innerHTML=sc.key;
+  $('clues').innerHTML=pz.c.map((c,j)=>'<li class="'+(res[j]===true?'t':res[j]===false?'f':'')+'"><span class="mk">'+(res[j]===true?'✓':res[j]===false?'✗':'·')+'</span><span>'+c[3]+'</span></li>').join('');
+  $('moves').textContent=S.moves;$('met').textContent=res.filter(x=>x===true).length+'/'+res.length;
+  $('win').innerHTML=S.won?'<div class="win"><h2>Everyone\'s happy!</h2><p>'+pz.title+', solved in '+S.moves+' moves.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+}
+const share=()=>'Who Goes Where: '+S.sc.name+'\n'+S.pz.title+' ✅ in '+S.moves+' moves';
+function check(){const so=seatOf();if(S.pz.p.every(k=>so[k]!=null)&&S.pz.c.every(c=>ev(S.sc,c,so)===true))S.won=true;store[S.key+S.i]={spots:S.spots,moves:S.moves,won:S.won};save()}
+$('plan').addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b||S.won)return;const i=+b.dataset.s,k=S.spots[i];
+  if(k){S.spots[i]=null;S.sel=k;check();render();return}
+  if(S.sel){const o=S.spots.indexOf(S.sel);if(o>-1)S.spots[o]=null;S.spots[i]=S.sel;S.sel=null;S.moves++;check();render()}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.wp');if(!b||S.won)return;S.sel=S.sel===b.dataset.k?null:b.dataset.k;render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)init(b.dataset.k,todayN()%SC[b.dataset.k].puzzles.length)});
+$('pz').addEventListener('click',e=>{const b=e.target.closest('.pzb');if(b)init(S.key,+b.dataset.i)});
+$('reset').addEventListener('click',()=>{S.spots=Array(S.sc.spots).fill(null);S.sel=null;S.moves=0;S.won=false;store[S.key+S.i]=null;save();render()});
+$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+init('hoesik',todayN()%3);
+}
+</script>
+</body>
+</html>
