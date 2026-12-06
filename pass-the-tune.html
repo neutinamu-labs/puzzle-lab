@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pass the Tune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful, musical, a bit of a dare
+   IDEA a tiny four-key toy synth you pass back and forth like a note in class
+   PICTURE four big glowing pads in a 2x2 grid, each with its own note
+   COLOUR charcoal band, white ground, pads in teal, coral, sunflower and violet
+   TYPE Fredoka for titles and counters, Inter for text
+   LAYOUT one column to 520px: band, mode switch, status line, pads, progress dots, actions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16171b,#f1f0ec);--muted:light-dark(#5c5f67,#a7aab1);--band:light-dark(#2b2d42,#20223a);--panel:light-dark(#f4f4f6,#1c1d22);--edge:light-dark(#dcdce2,#383a42);--p0:#12b5a5;--p1:#ff6b5b;--p2:#ffc23d;--p3:#7b61ff;--ok:light-dark(#1f8a4c,#43b673);--bad:light-dark(#d22f3c,#f0606b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--p3);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px;opacity:.9}
+.top a{color:#fff;font-size:14px}
+.dots4{display:flex;gap:6px;margin-top:8px}
+.dots4 i{width:12px;height:12px;border-radius:50%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:16px}
+.tab{min-height:48px;border-radius:10px;border:2px solid var(--edge);background:var(--bg);font-weight:600;line-height:1.2;padding:4px 8px}
+.tab.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+</style>
+<header class="top"><div class="wrap">
+  <a href="index.html">← Puzzle Lab</a><h1>Pass the Tune</h1><p>Repeat the tune, add one note, pass it back. Whoever slips first loses.</p>
+  <div class="dots4" aria-hidden="true"><i style="background:var(--p0)"></i><i style="background:var(--p1)"></i><i style="background:var(--p2)"></i><i style="background:var(--p3)"></i></div>
+</div></header>
+<main class="wrap">
+  <div class="tabs"><button class="tab" id="tabPass" type="button">With a friend</button><button class="tab" id="tabDaily" type="button">Daily Echo (solo)</button></div>
+
+<style>
+.status{margin:18px 0 0;min-height:64px}
+.status h2{margin:0;font-size:24px;line-height:1.15}
+.status p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;aspect-ratio:1;max-width:420px;margin-inline:auto}
+.pad{border:0;border-radius:22px;position:relative;filter:saturate(.75) brightness(.92);transition:transform .08s,filter .08s,box-shadow .08s;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.pad::after{content:attr(data-note);position:absolute;left:14px;bottom:12px;font-family:Fredoka,sans-serif;font-size:15px;color:rgba(0,0,0,.45)}
+.pad.lit{filter:saturate(1.15) brightness(1.15);transform:scale(.97);box-shadow:0 0 0 6px color-mix(in srgb,currentColor 35%,transparent),inset 0 -3px 0 rgba(0,0,0,.18)}
+.pad:disabled{cursor:default}
+.pads.off .pad{opacity:.55}
+.prog{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px;min-height:14px}
+.prog i{width:12px;height:12px;border-radius:50%;background:var(--edge)}
+.prog i.d{background:var(--ink)}
+.count{text-align:center;font-family:Fredoka,sans-serif;font-size:15px;color:var(--muted);margin-top:6px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.go{background:var(--p3);border-color:var(--p3);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.namebox{margin-top:14px}
+.namebox label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.namebox input{width:100%;min-height:46px;padding:0 10px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-size:16px}
+.out{margin-top:18px;padding:16px;border-radius:12px;background:var(--panel)}
+.out h3{margin:0;font-size:22px}
+.out p{margin:6px 0 0;font-size:15px}
+.link{margin-top:10px;font-size:13px;overflow-wrap:anywhere;padding:10px;background:var(--bg);border:1px solid var(--edge);border-radius:8px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin:24px 0 40px}
+.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.how ol{margin:0;padding-left:20px;font-size:15px}
+.sound{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+</style>
+  <section class="status" id="status" role="status"></section>
+  <div class="pads" id="pads">
+    <button class="pad" type="button" data-p="0" data-note="C" style="background:var(--p0);color:var(--p0)" aria-label="Teal pad"></button>
+    <button class="pad" type="button" data-p="1" data-note="E" style="background:var(--p1);color:var(--p1)" aria-label="Coral pad"></button>
+    <button class="pad" type="button" data-p="2" data-note="G" style="background:var(--p2);color:var(--p2)" aria-label="Yellow pad"></button>
+    <button class="pad" type="button" data-p="3" data-note="A" style="background:var(--p3);color:var(--p3)" aria-label="Violet pad"></button>
+  </div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="count" id="count"></div>
+  <div class="namebox" id="nameBox" hidden><label for="nm">Your name</label><input type="text" id="nm" maxlength="20" placeholder="e.g. Keo"></div>
+  <div class="ctrl" id="ctrl"></div>
+  <p class="sound">Turn your sound on.</p>
+  <section id="out"></section>
+  <details class="how"><summary>How to play</summary><ol>
+    <li><b>With a friend:</b> tap 3 pads to start a tune, then send the link.</li>
+    <li>Your friend listens once, plays the tune back, adds one note and sends it back to you. Then you do the same.</li>
+    <li>The tune grows by one note every turn. Whoever slips first loses, and you both get to hear the tune you built.</li>
+    <li><b>Daily Echo:</b> everyone gets the same tune today. It grows one note each round. How far can you get?</li>
+  </ol></details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FREQ=[261.63,329.63,392.0,440.0];
+const START=new Date(2026,11,6),DAY=864e5,KEY='pt-v1';
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+let ac=null;
+function tone(p,ms){
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=FREQ[p];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1000+.05)}catch(e){}
+}
+const padEl=p=>document.querySelector('.pad[data-p="'+p+'"]');
+function flash(p,ms){const el=padEl(p);el.classList.add('lit');tone(p,ms);setTimeout(()=>el.classList.remove('lit'),ms*.85)}
+let playTimer=null;
+function playSeq(seq,done,fast){
+  clearTimeout(playTimer);let i=0;const on=fast?230:Math.max(260,480-seq.length*12),gap=fast?60:140;
+  const step=()=>{if(i>=seq.length){playTimer=setTimeout(done,250);return}flash(seq[i],on);i++;playTimer=setTimeout(step,on+gap)};
+  playTimer=setTimeout(step,450);
+}
+// link encoding: notes scrambled so the tune isn't obvious in the URL
+const encSeq=s=>s.map((n,i)=>(n+i*3)%4).join('');
+const decSeq=t=>t.split('').map((c,i)=>((+c-i*3)%4+4*100)%4);
+const hex=s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=h=>{try{return new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(e){return ''}};
+let myName='';try{myName=localStorage.getItem('pt-name')||''}catch(e){}
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let S={};
+function parseHash(){
+  const m=location.hash.match(/^#t([0-3]+)-([0-9a-f]*)$/);
+  if(!m)return null;return{seq:decSeq(m[1]),from:unhex(m[2]).slice(0,20)||'Your friend'};
+}
+function startPass(){
+  clearTimeout(playTimer);
+  const h=parseHash();
+  if(h&&h.seq.length>=1)S={mode:'pass',st:'recv',seq:h.seq,from:h.from,pos:0,heard:0,link:''};
+  else S={mode:'pass',st:'compose',seq:[],pos:0,link:''};
+  render();
+}
+function startDaily(){
+  clearTimeout(playTimer);
+  const n=todayN(),r=rng(n*4243+29),seq=Array.from({length:60},()=>Math.floor(r()*4));
+  const rec=store['d'+n];
+  S={mode:'daily',st:rec?'done':'idle',seq,n,round:1,pos:0,best:rec?rec.score:0,practice:false};
+  render();
+}
+function link(){
+  try{localStorage.setItem('pt-name',myName)}catch(e){}
+  return location.href.split('#')[0]+'#t'+encSeq(S.seq)+'-'+hex(myName||'A friend');
+}
+function setStatus(h,p){$('status').innerHTML='<h2>'+h+'</h2>'+(p?'<p>'+p+'</p>':'')}
+function render(){
+  $('tabPass').classList.toggle('on',S.mode==='pass');$('tabDaily').classList.toggle('on',S.mode==='daily');
+  const padsOn=(S.mode==='pass'&&['compose','repeat','add'].includes(S.st))||(S.mode==='daily'&&S.st==='repeat');
+  document.querySelectorAll('.pad').forEach(b=>b.disabled=!padsOn);$('pads').classList.toggle('off',!padsOn&&S.st!=='listen'&&S.st!=='watch');
+  let prog='',count='',ctrl='',out='';$('nameBox').hidden=true;
+  if(S.mode==='pass'){
+    const N=S.seq.length;
+    if(S.st==='compose'){setStatus('Start a tune','Tap 3 pads to make the opening notes, then send it to a friend.');prog=dots(N,N);count=N+' note'+(N===1?'':'s');$('nameBox').hidden=false;
+      ctrl='<button class="btn" id="undo" type="button"'+(N?'':' disabled')+'>Undo</button><button class="btn go" id="send" type="button"'+(N>=3?'':' disabled')+'>Make my link</button>'}
+    if(S.st==='recv'){setStatus(esc(S.from)+' passed you a '+N+'-note tune','Listen carefully. You get to hear it once, then play it back and add a note.');ctrl='<button class="btn go" id="listen" type="button">Listen</button>'}
+    if(S.st==='listen'){setStatus('Listen…','');prog=dots(N,0)}
+    if(S.st==='repeat'){setStatus('Your turn: play it back','Tap the '+N+' notes in order.');prog=dots(N,S.pos);count=S.pos+' / '+N}
+    if(S.st==='add'){setStatus('Nailed it! Now add one note','Tap any pad to add your note to the end.');prog=dots(N,N);count=N+' notes';$('nameBox').hidden=!!myName}
+    if(S.st==='link'){setStatus('Your turn is done','Send the link back. They\'ll have to play all '+N+' notes.');
+      out='<div class="out"><h3>Pass it on</h3><div class="link">'+esc(S.link)+'</div><div class="ctrl" style="justify-content:flex-start"><button class="btn go" id="copy" type="button">Copy message + link</button><a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="'+esc(S.link.replace(location.href.split('#')[0],''))+'">Try it as your friend</a></div></div>'}
+    if(S.st==='over'){setStatus('Slipped on note '+(S.pos+1)+' of '+N,'Here\'s the right note lighting up. '+esc(S.from)+' wins this round.');
+      out='<div class="out"><h3>You two built a '+N+'-note tune</h3><p>Play it back and send it to '+esc(S.from)+'.</p><div class="ctrl" style="justify-content:flex-start"><button class="btn main" id="playAll" type="button">Play our tune</button><button class="btn" id="copyRes" type="button">Copy result</button><button class="btn go" id="rematch" type="button">Rematch</button></div><pre>'+esc(passShare())+'</pre></div>'}
+  }else{
+    if(S.st==='idle'){setStatus('Daily Echo #'+(S.n+1),'Everyone gets the same tune today. Watch, repeat, and it grows by one note each round. One official try a day.');ctrl='<button class="btn go" id="dstart" type="button">Start</button>'}
+    if(S.st==='watch'){setStatus('Round '+S.round+': watch','');prog=dots(S.round,0)}
+    if(S.st==='repeat'){setStatus('Round '+S.round+': repeat','Tap the '+S.round+' notes in order.');prog=dots(S.round,S.pos);count=S.pos+' / '+S.round}
+    if(S.st==='done'){const sc=S.practice?S.last:S.best;setStatus((S.practice?'Practice: ':'')+sc+' note'+(sc===1?'':'s'),S.practice?'Practice runs don\'t count. Your official score today: '+S.best+'.':'Your official score for today. Come back tomorrow for a new tune.');
+      out='<div class="out"><div class="ctrl" style="justify-content:flex-start"><button class="btn main" id="dcopy" type="button">Copy result</button><button class="btn" id="dpractice" type="button">Practice (doesn\'t count)</button></div><pre>'+esc(dailyShare())+'</pre></div>'}
+  }
+  $('prog').innerHTML=prog;$('count').textContent=count;$('ctrl').innerHTML=ctrl;$('out').innerHTML=out;
+}
+const dots=(n,d)=>Array.from({length:n},(_,i)=>'<i class="'+(i<d?'d':'')+'"></i>').join('');
+const passShare=()=>'Pass the Tune 🎵\nWe built a '+S.seq.length+'-note tune before I slipped. '+S.from+' wins this one.';
+const dailyShare=()=>'Daily Echo #'+(S.n+1)+' 🎵\nI remembered '+S.best+' note'+(S.best===1?'':'s')+'. Can you beat me?';
+function dailyRound(){S.st='watch';S.pos=0;render();playSeq(S.seq.slice(0,S.round),()=>{S.st='repeat';render()})}
+$('pads').addEventListener('click',e=>{
+  const b=e.target.closest('.pad');if(!b||b.disabled)return;const p=+b.dataset.p;flash(p,300);
+  if(S.mode==='pass'){
+    if(S.st==='compose'){if(S.seq.length<8)S.seq.push(p);render();return}
+    if(S.st==='add'){S.seq.push(p);S.st='link';myName=$('nm').value.trim()||myName;S.link=link();render();return}
+    if(S.st==='repeat'){
+      if(p!==S.seq[S.pos]){S.st='over';render();setTimeout(()=>flash(S.seq[S.pos],600),350);return}
+      S.pos++;if(S.pos>=S.seq.length){S.st='add'}render();return}
+  }else if(S.st==='repeat'){
+    if(p!==S.seq[S.pos]){const sc=S.round-1;if(S.practice){S.last=sc}else{S.best=sc;store['d'+S.n]={score:sc};save()}S.st='done';render();setTimeout(()=>flash(S.seq[S.pos],600),350);return}
+    S.pos++;if(S.pos>=S.round){S.round++;S.st='watch';render();setTimeout(dailyRound,500)}else render();
+  }
+});
+$('ctrl').addEventListener('click',e=>{
+  if(e.target.closest('#undo')){S.seq.pop();render();return}
+  if(e.target.closest('#send')){myName=$('nm').value.trim()||myName;S.link=link();S.st='link';render();return}
+  if(e.target.closest('#listen')){S.st='listen';render();playSeq(S.seq,()=>{S.st='repeat';S.pos=0;render()});return}
+  if(e.target.closest('#dstart')){S.round=1;S.practice=false;dailyRound();return}
+});
+$('out').addEventListener('click',e=>{
+  const copy=(t,b)=>{try{navigator.clipboard.writeText(t).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}};
+  if(e.target.closest('#copy')){copy('Your turn! Can you play back my '+S.seq.length+'-note tune and add one? 🎵 '+S.link,$('copy'));return}
+  if(e.target.closest('#playAll')){playSeq(S.seq,()=>{},true);return}
+  if(e.target.closest('#copyRes')){copy(passShare(),$('copyRes'));return}
+  if(e.target.closest('#rematch')){history.replaceState(null,'',location.href.split('#')[0]);startPass();return}
+  if(e.target.closest('#dcopy')){copy(dailyShare(),$('dcopy'));return}
+  if(e.target.closest('#dpractice')){S.practice=true;S.round=1;dailyRound();return}
+});
+$('tabPass').addEventListener('click',()=>startPass());
+$('tabDaily').addEventListener('click',()=>{history.replaceState(null,'',location.href.split('#')[0]);startDaily()});
+$('nm').value=myName;$('nm').addEventListener('input',()=>{myName=$('nm').value.trim()});
+window.addEventListener('hashchange',startPass);
+startPass();
+}
+</script>
+</body>
+</html>

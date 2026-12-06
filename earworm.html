@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earworm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE cheerful music toy, "ohhh I know this one"
+   IDEA a child's rainbow xylophone: eight bars that shrink from low to high
+   PICTURE the xylophone itself, bars lighting up as the tune plays
+   COLOUR deep plum band, white ground, rainbow bars red to violet
+   TYPE Fredoka for titles, counters and note letters; Inter for text
+   LAYOUT one column to 560px: band, status, xylophone, progress, guess panel, result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131215);--ink:light-dark(#17161a,#f2f0ee);--muted:light-dark(#5d5a62,#a9a5ad);--band:light-dark(#4a2a5e,#3b2150);--panel:light-dark(#f5f3f6,#1d1b20);--edge:light-dark(#ddd8e0,#3a363f);--ok:light-dark(#1f8a4c,#43b673);--bad:light-dark(#d22f3c,#f0606b);--wood:light-dark(#c99c6b,#8a6a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #7b61ff;outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px;opacity:.92}
+.top a{color:#fff;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}
+.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Earworm</h1><p>A famous tune, a few notes at a time. Repeat it, and name it as early as you can.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+
+<style>
+.status{margin:18px 0 0;min-height:62px}
+.status h2{margin:0;font-size:24px;line-height:1.15}
+.status p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.xylo{position:relative;margin-top:16px;padding:14px 10px;border-radius:16px;background:var(--panel)}
+.rails{position:absolute;left:8px;right:8px;height:8px;border-radius:4px;background:var(--wood)}
+.bars{position:relative;display:flex;gap:6px;align-items:center;height:190px}
+.bar{flex:1;border:0;border-radius:10px;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 2px 0 rgba(0,0,0,.15);filter:saturate(.8);transition:transform .08s,filter .08s;padding:0}
+.bar::before,.bar::after{content:"";position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(255,255,255,.7)}
+.bar::before{top:14%}.bar::after{bottom:14%}
+.bar span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:Fredoka,sans-serif;font-size:16px;color:rgba(0,0,0,.55)}
+.bar.lit{filter:saturate(1.2) brightness(1.18);transform:scale(.95) translateY(3px)}
+.bar:disabled{cursor:default}
+.xylo.off .bar{opacity:.6}
+.prog{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:12px;min-height:12px}
+.prog i{width:10px;height:10px;border-radius:50%;background:var(--edge)}
+.prog i.d{background:var(--ink)}
+.count{text-align:center;font-family:Fredoka,sans-serif;font-size:15px;color:var(--muted);margin-top:4px;min-height:22px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.go{background:var(--band);border-color:var(--band);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.guess{margin-top:16px;padding:14px;border-radius:12px;border:2px solid var(--band)}
+.guess h3{margin:0 0 4px;font-size:19px}
+.guess p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;min-height:46px;margin-top:6px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:500}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);text-decoration:line-through}
+.named{margin-top:12px;text-align:center;font-size:15px}
+.named b{font-family:Fredoka,sans-serif}
+.out{margin-top:18px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--band)}
+.out h3{margin:0;font-size:24px}
+.out p{margin:6px 0 0;font-size:15px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:22px}
+.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:18px 0 40px}
+.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;min-width:60px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}
+.chip.on{border-color:var(--band);box-shadow:inset 0 0 0 1px var(--band)}
+.sound{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+</style>
+<main class="wrap">
+  <section class="status" id="status" role="status"></section>
+  <div class="xylo" id="xylo">
+    <div class="rails" style="top:22%" aria-hidden="true"></div><div class="rails" style="bottom:22%" aria-hidden="true"></div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <p class="sound">Turn your sound on.</p>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="count" id="count"></div>
+  <div class="ctrl" id="ctrl"></div>
+  <div id="guessBox"></div>
+  <section id="out"></section>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>Today's tune is a famous public-domain song. You hear the first 3 notes, then tap them back on the xylophone.</li>
+    <li>Each round adds one more note. Keep going as far as you can, up to the whole song.</li>
+    <li>Recognise it? Tap "I know this song!" and pick the title. You get one guess, and the earlier you name it, the better.</li>
+    <li>One official try a day. Practice runs don't count.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all songs</h2><div class="chips" id="chips"></div></section>
+</main>
+
+<script>
+{
+// notes: 0=C4 1=D 2=E 3=F 4=G 5=A 6=B 7=C5 ; durations in beats
+const SONGS=[
+['Twinkle Twinkle Little Star',[0,0,4,4,5,5,4,3,3,2,2,1,1,0,4,4,3,3,2,2,1,4,4,3,3,2,2,1],[1,1,1,1,1,1,2,1,1,1,1,1,1,2,1,1,1,1,1,1,2,1,1,1,1,1,1,2]],
+['Mary Had a Little Lamb',[2,1,0,1,2,2,2,1,1,1,2,4,4,2,1,0,1,2,2,2,2,1,1,2,1,0],[1,1,1,1,1,1,2,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,3]],
+['Ode to Joy',[2,2,3,4,4,3,2,1,0,0,1,2,2,1,1,2,2,3,4,4,3,2,1,0,0,1,2,1,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2,1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2]],
+['Frère Jacques',[0,1,2,0,0,1,2,0,2,3,4,2,3,4,4,5,4,3,2,0,4,5,4,3,2,0],[1,1,1,1,1,1,1,1,1,1,2,1,1,2,.5,.5,.5,.5,1,1,.5,.5,.5,.5,1,1]],
+['Jingle Bells',[2,2,2,2,2,2,2,4,0,1,2,3,3,3,3,3,2,2,2,2,1,1,2,1,4],[1,1,2,1,1,2,1,1,1.5,.5,4,1,1,1.5,.5,1,1,1,.5,.5,1,1,1,1,2]],
+['Row, Row, Row Your Boat',[0,0,0,1,2,2,1,2,3,4,7,7,7,4,4,4,2,2,2,0,0,0,4,3,2,1,0],[1.5,1.5,1,.5,1.5,1,.5,1,.5,3,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,1,.5,1,.5,3]],
+['London Bridge Is Falling Down',[4,5,4,3,2,3,4,1,2,3,2,3,4,4,5,4,3,2,3,4,1,4,2,0],[1.5,.5,1,1,1,1,2,1,1,2,1,1,2,1.5,.5,1,1,1,1,2,2,2,1,3]],
+['When the Saints Go Marching In',[0,2,3,4,0,2,3,4,0,2,3,4,2,0,2,1],[1,1,1,4,1,1,1,4,1,1,1,2,2,2,2,4]],
+["Brahms' Lullaby",[2,2,4,2,2,4,2,4,7,6,5,5,4,1,2,3,1,1,2,3,1,3,6,5,4,6,7],[.5,.5,2,.5,.5,2,.5,.5,1,1.5,.5,1,2,.5,.5,1,1,.5,.5,2,.5,.5,1,1,1,1,3]],
+['Old MacDonald Had a Farm',[3,3,3,0,1,1,0,5,5,4,4,3,0,3,3,3,0,1,1,0,5,5,4,4,3],[1,1,1,1,1,1,2,1,1,1,1,3,1,1,1,1,1,1,1,2,1,1,1,1,3]],
+['Hot Cross Buns',[2,1,0,2,1,0,0,0,0,0,1,1,1,1,2,1,0],[1,1,2,1,1,2,.5,.5,.5,.5,.5,.5,.5,.5,1,1,2]],
+['Yankee Doodle',[3,3,4,5,3,5,4,0,3,3,4,5,3,2],[.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,.5,1,1]],
+['Camptown Races',[4,4,2,4,5,4,2,2,1,2,1,4,4,2,4,5,4,2,1,2,1,0],[.5,.5,.5,.5,.5,.5,1,.5,1.5,.5,1.5,.5,.5,.5,.5,.5,.5,1,.5,.5,.5,2]],
+['Oh! Susanna',[0,1,2,4,4,5,4,2,0,1,2,2,1,0,1],[.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,1,1,3]]
+];
+const FREQ=[261.63,293.66,329.63,349.23,392.0,440.0,493.88,523.25];
+const COLS=['#e5484d','#f28a2e','#f5c524','#46b450','#12a9a0','#3b82f6','#7c5cf0','#e85aa8'];
+const NAMES=['C','D','E','F','G','A','B','C'];
+const START=new Date(2026,11,6),DAY=864e5,KEY='ew-v1',FIRST=3;
+const $=id=>document.getElementById(id);
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+let ac=null;
+function tone(p,ms){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=FREQ[p];o2.type='sine';o2.frequency.value=FREQ[p]*4;
+  const g2=ac.createGain();g2.gain.value=.12;o2.connect(g2).connect(g);o.connect(g);g.connect(ac.destination);
+  const len=Math.max(.25,ms/1000);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+len+.25);
+  o.start(t);o2.start(t);o.stop(t+len+.3);o2.stop(t+len+.3)}catch(e){}}
+const barEl=p=>document.querySelector('.bar[data-p="'+p+'"]');
+function flash(p,ms){const el=barEl(p);if(!el)return;el.classList.add('lit');tone(p,ms);setTimeout(()=>el.classList.remove('lit'),Math.min(ms*.8,420))}
+let timer=null;
+function play(notes,durs,done,beat){clearTimeout(timer);let i=0;beat=beat||330;
+  const step=()=>{if(i>=notes.length){timer=setTimeout(done,300);return}const ms=durs[i]*beat;flash(notes[i],ms);i++;timer=setTimeout(step,ms)};timer=setTimeout(step,450)}
+$('bars').innerHTML=FREQ.map((f,p)=>'<button type="button" class="bar" data-p="'+p+'" style="background:'+COLS[p]+';height:'+(100-p*5)+'%" aria-label="Note '+NAMES[p]+(p===7?' high':'')+'"><span>'+NAMES[p]+'</span></button>').join('');
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const TODAY=todayN();let S;
+function options(n){const si=n%SONGS.length,r=rng(n*613+7),pool=SONGS.map((s,i)=>i).filter(i=>i!==si);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const o=[si,...pool.slice(0,3)];for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function init(n){
+  clearTimeout(timer);const si=n%SONGS.length,s=SONGS[si];
+  S={n,si,title:s[0],notes:s[1],durs:s[2],len:FIRST,pos:0,st:'idle',guessOpen:false,guess:null,guessAt:null,score:0,practice:false};
+  const rec=store[n];if(rec){S.st='done';S.score=rec.score;S.guess=rec.guess;S.guessAt=rec.guessAt}
+  render();
+}
+function setStatus(h,p){$('status').innerHTML='<h2>'+h+'</h2>'+(p?'<p>'+p+'</p>':'')}
+const dots=(n,d)=>Array.from({length:n},(_,i)=>'<i class="'+(i<d?'d':'')+'"></i>').join('');
+function render(){
+  $('dayNum').textContent='#'+(S.n+1);const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+S.n);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const N=S.notes.length,on=S.st==='repeat';
+  document.querySelectorAll('.bar').forEach(b=>b.disabled=!on);$('xylo').classList.toggle('off',S.st==='idle'||S.st==='done');
+  let prog='',count='',ctrl='';
+  if(S.st==='idle'){setStatus('Today\'s Earworm','A famous tune, '+N+' notes long. You start with the first '+FIRST+'. Name it as early as you can.');ctrl='<button class="btn go" id="go" type="button">Start</button>'}
+  if(S.st==='listen'){setStatus('Listen: '+S.len+' notes','');prog=dots(S.len,0);count=S.len+' of '+N+' notes'}
+  if(S.st==='repeat'){setStatus('Your turn','Tap the '+S.len+' notes in order.');prog=dots(S.len,S.pos);count=S.pos+' / '+S.len+(S.len<N?'  ·  '+N+' notes in the song':'  ·  the whole song!')}
+  if(S.st==='done'){setStatus(S.practice?'Practice run over':'That\'s today\'s Earworm','The song was '+S.title+'.')}
+  if(S.st!=='idle'&&S.st!=='done'&&S.guess===null)ctrl+='<button class="btn" id="know" type="button">I know this song!</button>';
+
+  $('prog').innerHTML=prog;$('count').textContent=count;$('ctrl').innerHTML=ctrl;
+  renderGuess();renderOut();renderChips();
+}
+function renderGuess(){
+  const el=$('guessBox');
+  if(S.guess!==null&&S.st!=='done'){const ok=S.guess===S.si;el.innerHTML='<div class="named">'+(ok?'✅ Named it: <b>'+S.title+'</b>, after '+S.guessAt+' notes. Now see how far you can remember it.':'❌ Not that one. Keep going, the answer comes at the end.')+'</div>';return}
+  if(!S.guessOpen||S.st==='done'){el.innerHTML='';return}
+  el.innerHTML='<div class="guess"><h3>Which song is it?</h3><p>One guess. You\'ve heard '+S.heard+' notes so far.</p>'+options(S.n).map(i=>'<button type="button" class="opt" data-o="'+i+'">'+SONGS[i][0]+'</button>').join('')+'<div class="ctrl" style="justify-content:flex-start"><button class="btn" id="notyet" type="button">Not yet</button></div></div>';
+}
+function shareText(){
+  const ok=S.guess===S.si,N=S.notes.length;
+  return 'Earworm #'+(S.n+1)+' 🎵\n'+(S.guess===null?'Didn\'t name it':ok?'Named it after '+S.guessAt+' notes':'Wrong guess ❌')+'\nRemembered '+S.score+'/'+N+' notes'+(S.score>=N?' (the whole song!)':'');
+}
+function renderOut(){
+  const el=$('out');if(S.st!=='done'){el.innerHTML='';return}
+  const N=S.notes.length,ok=S.guess===S.si;
+  el.innerHTML='<div class="out"><h3>'+S.title+'</h3><p>'+(S.guess===null?'You didn\'t name it.':ok?'You named it after '+S.guessAt+' notes.':'Your guess was wrong.')+' You remembered '+S.score+' of '+N+' notes'+(S.score>=N?', the whole song!':'.')+'</p><div class="ctrl" style="justify-content:flex-start"><button class="btn main" id="playAll" type="button">Play the whole tune</button><button class="btn" id="copy" type="button">Copy result</button><button class="btn" id="practice" type="button">Practice (doesn\'t count)</button></div><pre>'+shareText()+'</pre></div>';
+}
+function renderChips(){let h='';for(let n=0;n<Math.max(SONGS.length,TODAY+1);n++){h+='<button type="button" class="chip'+(n===S.n?' on':'')+'" data-n="'+n+'">#'+(n+1)+(store[n]?' ✓':'')+'</button>'}$('chips').innerHTML=h}
+function round(){S.st='listen';S.pos=0;S.heard=Math.max(S.heard||0,S.len);render();play(S.notes.slice(0,S.len),S.durs.slice(0,S.len),()=>{S.st='repeat';render()})}
+function finish(score){
+  S.score=score;S.st='done';
+  if(!S.practice){store[S.n]={score:S.score,guess:S.guess,guessAt:S.guessAt};save()}
+  render();
+}
+$('bars').addEventListener('click',e=>{
+  const b=e.target.closest('.bar');if(!b||b.disabled)return;const p=+b.dataset.p;flash(p,300);
+  if(S.st!=='repeat')return;
+  if(p!==S.notes[S.pos]){const right=S.notes[S.pos];setTimeout(()=>flash(right,600),350);finish(S.len-1>=FIRST?S.len-1:0);return}
+  S.pos++;
+  if(S.pos>=S.len){if(S.len>=S.notes.length){finish(S.notes.length);return}S.len++;S.st='listen';render();setTimeout(round,450)}else render();
+});
+$('ctrl').addEventListener('click',e=>{
+  if(e.target.closest('#go')){S.len=FIRST;S.heard=0;round();return}
+  if(e.target.closest('#know')){S.guessOpen=true;renderGuess();$('guessBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+$('guessBox').addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o){S.guess=+o.dataset.o;S.guessAt=S.heard;S.guessOpen=false;render();return}
+  if(e.target.closest('#notyet')){S.guessOpen=false;renderGuess()}
+});
+$('out').addEventListener('click',e=>{
+  if(e.target.closest('#playAll')){play(S.notes,S.durs,()=>{},300);return}
+  if(e.target.closest('#copy')){const b=$('copy');try{navigator.clipboard.writeText(shareText()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}return}
+  if(e.target.closest('#practice')){S.practice=true;S.guess=null;S.guessAt=null;S.guessOpen=false;S.len=FIRST;S.heard=0;round()}
+});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>

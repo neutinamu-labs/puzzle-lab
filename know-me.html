@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, teasing, between friends
+   IDEA a podium / ranked list you fill in like a top-5 written on a napkin and slid across the table
+   PICTURE the numbered ladder of five slots you fill, best at the top
+   COLOUR raspberry band, white ground, ink, green/yellow/grey result marks
+   TYPE Fredoka for titles and numbers, Inter for text
+   LAYOUT one column to 620px: band, prompt, ladder, pool of items, action, result/share */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141215);--ink:light-dark(#18161a,#f3eff2);--muted:light-dark(#5e5a62,#aaa4ad);--band:light-dark(#d6336c,#c22a60);--panel:light-dark(#f7f3f5,#1e1b20);--edge:light-dark(#e0d8dc,#3a343d);--ok:light-dark(#1f8a4c,#43b673);--mid:light-dark(#d9a400,#e8b923);--no:light-dark(#b7b2ba,#55505a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}
+.top a{color:#fff;font-size:14px}
+.banner{background:var(--panel);border-bottom:1px solid var(--edge)}
+.banner .wrap{padding-block:12px;font-size:16px}
+.banner b{font-family:Fredoka,sans-serif;font-size:19px}
+</style>
+<header class="top"><div class="wrap">
+  <a href="index.html">← Puzzle Lab</a><h1>Know Me</h1><p id="tag">Rank five things by your taste. Send it. See if your friend can guess your order.</p>
+</div></header>
+<div class="banner" id="guessBanner" hidden><div class="wrap"><b id="gbName"></b> ranked these. Can you guess their order?</div></div>
+
+<style>
+.sec{padding-top:18px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px;display:block}
+.prompt{font-size:clamp(24px,6vw,30px);line-height:1.15;margin:0}
+.pick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+select,input[type=text]{min-height:46px;padding:0 10px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-size:16px}
+select{flex:1}
+.custom{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:10px;background:var(--panel)}
+.custom input{width:100%}
+.ladder{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.rk{font-family:Fredoka,sans-serif;font-size:26px;text-align:center;color:var(--band)}
+.slot{min-height:54px;border-radius:10px;border:2px dashed var(--edge);background:transparent;text-align:left;padding:0 14px;font-size:17px;font-weight:500}
+.slot.f{border-style:solid;background:var(--panel)}
+.slot.r0{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.slot.r1{border-color:var(--mid);background:color-mix(in srgb,var(--mid) 16%,var(--panel))}
+.slot.r2{border-color:var(--no)}
+.res{font-size:13px;color:var(--muted);white-space:nowrap}
+.end{font-size:13px;font-weight:600;color:var(--muted);margin:6px 0 0 54px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:52px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);font-weight:600}
+.empty{font-size:14px;color:var(--muted);align-self:center}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--band);border-color:var(--band);color:#fff}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.namebox{margin-top:16px}
+.namebox input{width:100%}
+</style>
+<main class="wrap">
+  <section class="sec">
+    <span class="lbl" id="kicker">Today's prompt</span>
+    <h2 class="prompt" id="prompt"></h2>
+    <div class="pick" id="pickRow">
+      <select id="sel" aria-label="Choose a prompt"></select>
+    </div>
+    <div class="custom" id="custom" hidden>
+      <input type="text" id="cq" maxlength="60" placeholder="Your prompt, e.g. Best Seoul neighbourhoods" aria-label="Your prompt">
+      <input type="text" id="c0" maxlength="30" placeholder="Thing 1" aria-label="Thing 1"><input type="text" id="c1" maxlength="30" placeholder="Thing 2" aria-label="Thing 2"><input type="text" id="c2" maxlength="30" placeholder="Thing 3" aria-label="Thing 3"><input type="text" id="c3" maxlength="30" placeholder="Thing 4" aria-label="Thing 4"><input type="text" id="c4" maxlength="30" placeholder="Thing 5" aria-label="Thing 5">
+      <button class="btn dark" id="useCustom" type="button">Use these</button>
+    </div>
+    <ol class="ladder" id="ladder"></ol>
+    <p class="end" id="endLbl"></p>
+    <div class="pool" id="pool"></div>
+    <div class="namebox" id="nameBox"><label class="lbl" for="nm">Your name (so your friend knows who they're guessing)</label><input type="text" id="nm" maxlength="20" placeholder="e.g. Keo"></div>
+    <div class="ctrl" id="ctrl"></div>
+  </section>
+
+<style>
+.out{margin-top:20px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--band)}
+.out h3{margin:0;font-size:24px}
+.out p{margin:6px 0 0;font-size:15px}
+.link{margin-top:10px;font-size:13px;overflow-wrap:anywhere;padding:10px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;max-height:90px;overflow:auto}
+.score{font-family:Fredoka,sans-serif;font-size:46px;line-height:1;margin:6px 0 0}
+.verdict{font-family:Fredoka,sans-serif;font-size:22px;margin:4px 0 0}
+.theirs{margin:12px 0 0;padding-left:22px;font-size:16px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin:24px 0 40px}
+.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.how ol{margin:0;padding-left:20px;font-size:15px}
+</style>
+  <section id="out"></section>
+  <details class="how"><summary>How it works</summary><ol>
+    <li>Rank the five things by your own taste. There are no right answers.</li>
+    <li>Make your link and send it to a friend on KakaoTalk, WhatsApp, anywhere.</li>
+    <li>They guess your order: 2 points for the exact spot, 1 point if they're one spot off. 10 is a perfect score.</li>
+    <li>Then they can rank the same five and send it back to you.</li>
+  </ol></details>
+</main>
+
+<script>
+{
+const P=[
+['Pizza toppings','Best','Worst',['Pineapple','Anchovies','Mushrooms','Pepperoni','Extra cheese']],
+['Seasons','Favourite','Least favourite',['Spring','Summer','Autumn','Winter','Rainy season']],
+['Chores','Least hated','Most hated',['Washing up','Laundry','Vacuuming','Cleaning the bathroom','Taking out the rubbish']],
+['Superpowers','Most wanted','Least wanted',['Flying','Invisibility','Teleporting','Reading minds','Never needing sleep']],
+['Ways to spend a Sunday','Best','Worst',['A long lie-in','A hike','Brunch with friends','Gaming all day','Deep-cleaning the house']],
+['Snacks','Best','Worst',['Crisps','Chocolate','Popcorn','Fruit','Ice cream']],
+['Holidays','Dream trip','Last choice',['Beach resort','City break','Mountain cabin','Theme park','Staying home']],
+['Pets','Best','Worst',['Dog','Cat','Fish','Hamster','No pet at all']],
+['Film genres','Favourite','Least favourite',['Horror','Rom-com','Action','Documentary','Animation']],
+['Breakfasts','Best','Worst',['Cereal','Eggs on toast','Rice and soup','A pastry','Skipping it']],
+['Fears','Scariest','Least scary',['Spiders','Heights','Public speaking','Deep water','The dentist']],
+['Drinks','Favourite','Least favourite',['Coffee','Tea','Beer','Soju','Bubble tea']],
+['Jobs for a day','Most fun','Least fun',['Astronaut','Chef','Pro athlete','Rock star','Zookeeper']],
+['Little annoyances','Most annoying','Least annoying',['Loud chewing','Slow walkers','People running late','Reply-all emails','Videos that autoplay']]
+];
+const START=new Date(2026,11,6),DAY=864e5;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+const enc=o=>Array.from(new TextEncoder().encode(JSON.stringify(o))).map(b=>b.toString(16).padStart(2,'0')).join('');
+const dec=h=>{try{const b=new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
+let nameSaved='';try{nameSaved=localStorage.getItem('km-name')||''}catch(e){}
+let S;
+function setPrompt(q,top,bot,items,idx){S.q=q;S.top=top;S.bot=bot;S.items=items.slice();S.idx=idx;S.slots=[null,null,null,null,null];S.pool=[0,1,2,3,4];S.result=null;S.link=''}
+function init(){
+  const m=location.hash.match(/^#k([0-9a-f]+)$/);
+  const data=m?dec(m[1]):null;
+  S={mode:'make'};
+  if(data&&Array.isArray(data.o)&&data.o.length===5){
+    S.mode='guess';S.from=String(data.n||'Your friend').slice(0,20);S.answer=data.o;
+    if(data.p>=0&&P[data.p])setPrompt(P[data.p][0],P[data.p][1],P[data.p][2],P[data.p][3],data.p);
+    else setPrompt(String(data.q||'Things').slice(0,60),String(data.t||'Best').slice(0,20),String(data.b||'Worst').slice(0,20),(data.i||[]).map(x=>String(x).slice(0,30)).slice(0,5),-1);
+    if(S.items.length!==5){S.mode='make'}
+  }
+  if(S.mode==='make'){const n=todayN()%P.length;setPrompt(P[n][0],P[n][1],P[n][2],P[n][3],n)}
+  const r=((S.idx+3)*7+(S.mode==='guess'?11:0));S.pool.sort((a,b)=>((a*r)%7)-((b*r)%7));
+  render();
+}
+function render(){
+  const g=S.mode==='guess';
+  $('guessBanner').hidden=!g;$('gbName').textContent=S.from||'';
+  $('kicker').textContent=g?'Guess '+(S.from||'their')+'\'s ranking':(S.idx===todayN()%P.length?'Today\'s prompt':S.idx<0?'Your prompt':'Prompt');
+  $('prompt').textContent=S.q;
+  $('pickRow').hidden=g;$('nameBox').hidden=g||!!S.link;
+  $('ladder').innerHTML=S.slots.map((it,i)=>{
+    const rc=S.result?S.result[i]:null;
+    return '<li><span class="rk">'+(i+1)+'</span><button type="button" class="slot'+(it!==null?' f':'')+(rc!==null&&rc!==undefined?' r'+rc:'')+'" data-i="'+i+'"'+(S.result?' disabled':'')+'>'+(it!==null?esc(S.items[it]):'<span style="color:var(--muted);font-weight:400">'+(i===0?esc(S.top):i===4?esc(S.bot):'')+'</span>')+'</button><span class="res">'+(rc===0?'exact':rc===1?'1 off':rc===2?'miss':'')+'</span></li>';
+  }).join('');
+  $('endLbl').textContent='1 = '+S.top.toLowerCase()+', 5 = '+S.bot.toLowerCase();
+  $('pool').innerHTML=S.pool.length?S.pool.map(i=>'<button type="button" class="chip" data-p="'+i+'">'+esc(S.items[i])+'</button>').join(''):(S.result||S.link?'':'<span class="empty">All ranked. Tap a slot to move something back.</span>');
+  const full=S.slots.every(x=>x!==null);
+  let c='';
+  if(g&&!S.result)c='<button class="btn main" id="submit" type="button"'+(full?'':' disabled')+'>Lock in my guess</button>';
+  if(!g&&!S.link)c='<button class="btn main" id="make" type="button"'+(full?'':' disabled')+'>Make my link</button>';
+  $('ctrl').innerHTML=c;
+  renderOut();
+}
+function renderOut(){
+  const el=$('out');
+  if(S.mode==='make'&&S.link){
+    el.innerHTML='<div class="out"><h3>Your link is ready</h3><p>Send it to a friend. They\'ll see the same five things and try to guess your order.</p><div class="link" id="lk">'+esc(S.link)+'</div><div class="ctrl"><button class="btn main" id="copyLink" type="button">Copy message + link</button><a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="'+esc(S.link.replace(location.href.split('#')[0],''))+'">Try it as your friend</a><button class="btn" id="again" type="button">Rank something else</button></div></div>';
+    return;
+  }
+  if(S.mode==='guess'&&S.result){
+    const pts=S.result.reduce((a,r)=>a+(r===0?2:r===1?1:0),0);
+    const v=pts===10?'Mind reader.':pts>=7?'You really know '+S.from+'.':pts>=4?'Not bad. Not best-friend level yet.':'Do you even know '+S.from+'?';
+    el.innerHTML='<div class="out"><div class="score">'+pts+'/10</div><div class="verdict">'+esc(v)+'</div><p>'+esc(S.from)+'\'s actual order:</p><ol class="theirs">'+S.answer.map(i=>'<li>'+esc(S.items[i])+'</li>').join('')+'</ol><div class="ctrl"><button class="btn dark" id="copyRes" type="button">Copy result</button><button class="btn main" id="reply" type="button">Rank these myself and send back</button></div><pre>'+esc(shareText(pts))+'</pre></div>';
+    return;
+  }
+  el.innerHTML='';
+}
+function shareText(pts){return 'Know Me: '+S.q+'\nI know '+S.from+' '+pts+'/10\n'+S.result.map(r=>r===0?'🟩':r===1?'🟨':'⬜').join('')}
+function mkLink(){
+  const name=$('nm').value.trim().slice(0,20);
+  try{localStorage.setItem('km-name',name)}catch(e){}
+  const o={n:name||'Your friend',o:S.slots.slice()};
+  if(S.idx>=0)o.p=S.idx;else{o.p=-1;o.q=S.q;o.t=S.top;o.b=S.bot;o.i=S.items}
+  S.link=location.href.split('#')[0]+'#k'+enc(o);
+}
+
+$('sel').innerHTML=P.map((p,i)=>'<option value="'+i+'">'+esc(p[0])+'</option>').join('')+'<option value="custom">Write your own…</option>';
+$('nm').value=nameSaved;
+$('sel').addEventListener('change',()=>{
+  const v=$('sel').value;
+  if(v==='custom'){$('custom').hidden=false;return}
+  $('custom').hidden=true;const p=P[+v];setPrompt(p[0],p[1],p[2],p[3],+v);render();
+});
+$('useCustom').addEventListener('click',()=>{
+  const q=$('cq').value.trim(),its=[0,1,2,3,4].map(i=>$('c'+i).value.trim());
+  if(!q||its.some(x=>!x)||new Set(its).size<5){$('cq').focus();$('cq').placeholder='Fill in the prompt and five different things';return}
+  setPrompt(q,'Best','Worst',its,-1);$('custom').hidden=true;render();
+});
+$('pool').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||S.result||S.link)return;const i=S.slots.indexOf(null);if(i<0)return;const it=+b.dataset.p;S.slots[i]=it;S.pool=S.pool.filter(x=>x!==it);render()});
+$('ladder').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||S.result||S.link)return;const i=+b.dataset.i;if(S.slots[i]===null)return;S.pool.push(S.slots[i]);S.slots[i]=null;render()});
+$('ctrl').addEventListener('click',e=>{
+  if(e.target.closest('#make')){mkLink();render();$('out').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(e.target.closest('#submit')){S.result=S.slots.map((it,i)=>{const d=Math.abs(S.answer.indexOf(it)-i);return d===0?0:d===1?1:2});render();$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+$('out').addEventListener('click',e=>{
+  const copy=(txt,btn)=>{try{navigator.clipboard.writeText(txt).then(()=>btn.textContent='Copied',()=>btn.textContent='Select the text to copy')}catch(err){btn.textContent='Select the text to copy'}};
+  if(e.target.closest('#copyLink')){copy('How well do you know me? Guess how I ranked '+S.q.toLowerCase()+': '+S.link,$('copyLink'));return}
+  if(e.target.closest('#again')){S.link='';S.slots=[null,null,null,null,null];S.pool=[0,1,2,3,4];render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(e.target.closest('#copyRes')){const pts=S.result.reduce((a,r)=>a+(r===0?2:r===1?1:0),0);copy(shareText(pts),$('copyRes'));return}
+  if(e.target.closest('#reply')){const keep={q:S.q,t:S.top,b:S.bot,i:S.items,idx:S.idx};history.replaceState(null,'',location.href.split('#')[0]);S={mode:'make'};setPrompt(keep.q,keep.t,keep.b,keep.i,keep.idx);$('nm').value=nameSaved;render();window.scrollTo({top:0,behavior:'smooth'})}
+});
+window.addEventListener('hashchange',init);
+init();
+}
+</script>
+</body>
+</html>
