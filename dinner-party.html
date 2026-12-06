@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, funny family dinner
+   IDEA a round table seen from above, plates and a tablecloth, guests who grumble until they're happy
+   PICTURE the table itself with six seats and character faces that change mood
+   COLOUR tomato-red band, linen tablecloth, wood brown table, guests in bright flat colours
+   TYPE Fredoka for titles and names, Inter for clues
+   LAYOUT laptop: table left, clues right; phone: band, table, waiting guests, clues */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--ink:light-dark(#1b1a19,#f3f0ea);--muted:light-dark(#5e5b57,#a9a49c);--band:light-dark(#d9442b,#c23a23);--cloth:light-dark(#f4ece0,#2a2420);--wood:light-dark(#b9874f,#8a6236);--edge:light-dark(#ddd5c8,#3b3531);--panel:light-dark(#faf7f2,#1d1b19);--ok:light-dark(#1f8a4c,#43b673);--bad:light-dark(#cc3326,#f06a5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.nm{font-family:Fredoka,Inter,sans-serif;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}
+.top a{color:#fff;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}
+.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Dinner Party</h1><p id="sub">Seat everyone so nobody storms off.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding-top:20px;align-items:start}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+.tablebox{position:relative;width:100%;max-width:460px;aspect-ratio:1;margin:0 auto}
+.cloth{position:absolute;inset:0;border-radius:50%;background:var(--cloth)}
+.tbl{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--wood) 80%,#fff),var(--wood));box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--wood) 70%,#000)}
+.tbl span{position:absolute;inset:0;display:grid;place-items:center;font-family:Fredoka,sans-serif;color:#fff;font-size:15px;text-align:center;padding:12%}
+.seat{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2.5px dashed var(--edge);background:var(--bg);display:grid;place-items:center;padding:0}
+.seat.taken{border:0;background:transparent}
+.seat.target{border-color:var(--band);border-style:solid;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+.seat .plate{font-size:12px;color:var(--muted)}
+.face{display:grid;justify-items:center;gap:2px}
+.face svg{width:100%;height:auto;display:block}
+.seat .face{width:100%}
+.nm{font-size:14px;line-height:1}
+.seat .nm{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--bg);padding:1px 6px;border-radius:6px}
+.sel{outline:3px solid var(--band);outline-offset:3px;border-radius:50%}
+</style>
+<main class="wrap">
+  <div class="game">
+    <div>
+      <div class="tablebox" id="table"></div>
+
+<style>
+.wait{margin-top:30px}
+.wait h2,.clues h2{margin:0 0 8px;font-size:20px}
+.wait .row{display:flex;gap:10px;flex-wrap:wrap;min-height:84px;padding:10px;border-radius:12px;background:var(--panel)}
+.g{width:74px;border:0;background:none;padding:4px;border-radius:12px}
+.g.sel{outline:3px solid var(--band)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+</style>
+      <section class="wait">
+        <h2>Waiting to be seated</h2>
+        <div class="row" id="waiting"></div>
+        <p class="hint" id="hint">Tap a guest, then tap an empty seat. Tap a seated guest to stand them up.</p>
+      </section>
+    </div>
+
+<style>
+.clues ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.clues li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--panel);border-left:4px solid var(--edge);font-size:15px}
+.clues li.t{border-left-color:var(--ok)}
+.clues li.f{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mark{font-weight:700;font-size:16px;text-align:center}
+.clues li.t .mark{color:var(--ok)}
+.clues li.f .mark{color:var(--bad)}
+.stat{display:flex;gap:16px;margin:14px 0 0;font-size:15px;color:var(--muted)}
+.stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.win{margin-top:16px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--band)}
+.win h2{margin:0;font-size:24px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.arch{margin:28px 0 40px}
+.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;min-width:64px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}
+.chip.on{border-color:var(--band);box-shadow:inset 0 0 0 1px var(--band)}
+.chip.done{color:var(--ok)}
+</style>
+    <section class="clues">
+      <h2>House rules</h2>
+      <ul id="clues"></ul>
+      <div class="stat"><span>Moves <b id="moves">0</b></span><span>Happy <b id="happy">0/0</b></span></div>
+      <div class="ctrl"><button class="btn" id="reset" type="button">Start over</button></div>
+      <div id="win"></div>
+    </section>
+  </div>
+  <section class="arch"><h2>Test build: all dinners</h2><div class="chips" id="chips"></div></section>
+</main>
+
+<script>
+{
+const PEOPLE={G:['Grandma','#7a5af5'],Bo:['Bo','#2f80ed'],Cleo:['Cleo','#eb5757'],Dev:['Dev','#27ae60'],Fern:['Fern','#f2994a'],Gus:['Gus','#9b51e0'],Hana:['Hana','#e84393'],Ivo:['Ivo','#00a3a3'],Juno:['Juno','#c9a227'],Kit:['Kit','#e2622a'],Lou:['Lou','#3d7be0'],Mo:['Mo','#8e6c4c'],Nia:['Nia','#d6336c']};
+const P=[
+{title:"Sunday roast",guests:['Bo','Cleo','Dev','Fern','Gus'],clues:[
+ ['opp','Dev','G','Dev wants the seat directly opposite Grandma, to avoid her questions.'],
+ ['adj','Fern','G','Fern is Grandma\'s favourite and sits right next to her.'],
+ ['nadj','Bo','Cleo','Bo and Cleo just broke up. Keep them apart.'],
+ ['adj','Gus','Bo','Gus owes Bo money and needs to sit next to him to sort it out.'],
+ ['adj','Cleo','Fern','Cleo wants to sit next to Fern.'],
+ ['adj','Gus','G','Gus insists on a seat next to Grandma.']]},
+{title:"Anniversary dinner",guests:['Hana','Ivo','Juno','Kit','Lou'],clues:[
+ ['adj','Hana','Ivo','Hana and Ivo are newlyweds and must sit together.'],
+ ['opp','Juno','Hana','Juno wants to sit directly opposite Hana.'],
+ ['nadj','Kit','G','Kit gets loud after wine. Not next to Grandma.'],
+ ['adj','Lou','G','Lou is shy and only feels safe next to Grandma.'],
+ ['nadj','Juno','Lou','Juno and Lou had a falling-out over the wedding playlist. Keep them apart.']]},
+{title:"Twins' birthday",guests:['Mo','Nia','Bo','Cleo','Dev'],clues:[
+ ['opp','Mo','Nia','The twins Mo and Nia like to face each other across the table.'],
+ ['adj','Bo','G','Bo sits next to Grandma.'],
+ ['nopp','Cleo','G','Cleo refuses to sit opposite Grandma.'],
+ ['nadj','Dev','Bo','Dev tells terrible jokes. Not next to Bo.'],
+ ['adj','Nia','Cleo','Nia wants to sit next to Cleo.'],
+ ['nadj','Mo','G','Mo is not allowed next to Grandma (the gravy incident).']]},
+{title:"Dog-friendly brunch",guests:['Fern','Gus','Hana','Kit','Lou'],clues:[
+ ['nadj','Fern','Gus','Fern brought her dog, and Gus is scared of dogs.'],
+ ['opp','Hana','Fern','Hana sits directly opposite Fern.'],
+ ['adj','Kit','Lou','Kit and Lou are best friends: seat them together.'],
+ ['adj','Gus','G','Gus sits next to Grandma.'],
+ ['nadj','Lou','G','Lou is still mad at Grandma about Christmas. Not next to her.'],
+ ['adj','Hana','Kit','Hana sits next to Kit.']]},
+{title:"Rivals reunion",guests:['Ivo','Juno','Mo','Nia','Dev'],clues:[
+ ['opp','Ivo','Juno','Old rivals Ivo and Juno sit directly opposite each other, so they can glare.'],
+ ['adj','Mo','Ivo','Mo is Ivo\'s wingman and sits next to him.'],
+ ['opp','Nia','G','Nia wants the seat facing Grandma, so she can see the dessert first.'],
+ ['adj','Dev','Juno','Dev sits next to Juno.'],
+ ['nadj','Mo','Dev','Mo and Dev argue about football. Keep them apart.'],
+ ['nadj','Nia','Ivo','Nia is not next to Ivo.']]},
+{title:"Holiday feast",guests:['Bo','Cleo','Gus','Hana','Lou'],clues:[
+ ['opp','Cleo','G','Cleo, the guest of honour, sits directly opposite Grandma.'],
+ ['nadj','Bo','Gus','Bo and Gus both want the last roast potato. Keep them apart.'],
+ ['adj','Hana','Cleo','Hana sits next to Cleo.'],
+ ['adj','Lou','G','Lou sits next to Grandma.'],
+ ['nadj','Gus','Lou','Gus is not next to Lou.'],
+ ['nadj','Bo','G','Bo is not next to Grandma.']]}
+];
+const N=6,START=new Date(2026,11,6),DAY=864e5,KEY='dp-v1';
+const $=id=>document.getElementById(id);
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+const adj=(i,j)=>{const d=Math.abs(i-j);return d===1||d===N-1};
+const opp=(i,j)=>Math.abs(i-j)===N/2;
+function evalClue(c,seatOf){
+  const a=seatOf[c[1]],b=seatOf[c[2]];if(a==null||b==null)return null;
+  if(c[0]==='adj')return adj(a,b);if(c[0]==='nadj')return !adj(a,b);
+  if(c[0]==='opp')return opp(a,b);if(c[0]==='nopp')return !opp(a,b);return null;
+}
+function face(id,mood){
+  const col=PEOPLE[id][1];
+  const mouth=mood==='happy'?'<path d="M17 29 Q25 37 33 29" fill="none" stroke="#1b1a19" stroke-width="2.6" stroke-linecap="round"/>':mood==='grumpy'?'<path d="M17 33 Q25 26 33 33" fill="none" stroke="#1b1a19" stroke-width="2.6" stroke-linecap="round"/><path d="M14 17 L21 20 M36 17 L29 20" stroke="#1b1a19" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M18 31 H32" stroke="#1b1a19" stroke-width="2.6" stroke-linecap="round"/>';
+  const extra=id==='G'?'<circle cx="25" cy="6" r="6" fill="#d9d4cc" stroke="#1b1a19" stroke-width="1.5"/>':'';
+  return '<svg viewBox="0 0 50 50" aria-hidden="true">'+extra+'<circle cx="25" cy="26" r="21" fill="'+col+'" stroke="#1b1a19" stroke-width="2"/><ellipse cx="18" cy="22" rx="2.8" ry="3.4" fill="#1b1a19"/><ellipse cx="32" cy="22" rx="2.8" ry="3.4" fill="#1b1a19"/>'+mouth+'</svg>';
+}
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+let S;const TODAY=todayN();
+function init(n){
+  const p=P[n%P.length];
+  S={n,p,seats:Array(N).fill(null),sel:null,moves:0,won:false};
+  S.seats[0]='G';
+  const rec=store[n];if(rec&&rec.seats){S.seats=rec.seats;S.moves=rec.moves||0;S.won=!!rec.won}
+  render();
+}
+const seatOf=()=>{const m={};S.seats.forEach((g,i)=>{if(g)m[g]=i});return m};
+function moods(){
+  const so=seatOf(),m={};
+  for(const g of ['G',...S.p.guests]){
+    const cs=S.p.clues.filter(c=>c[1]===g||c[2]===g).map(c=>evalClue(c,so));
+    m[g]=cs.some(v=>v===false)?'grumpy':(cs.length&&cs.every(v=>v===true))?'happy':'neutral';
+  }
+  return m;
+}
+function render(){
+  const p=S.p,so=seatOf(),md=moods();
+  $('dayNum').textContent='#'+(S.n+1);
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+S.n);
+  $('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  $('sub').textContent=p.title+': seat everyone so nobody storms off.';
+  let h='<div class="cloth"></div><div class="tbl"><span>'+p.title+'</span></div>';
+  for(let i=0;i<N;i++){
+    const a=-Math.PI/2+i*2*Math.PI/N,x=50+38*Math.cos(a),y=50+38*Math.sin(a),g=S.seats[i];
+    const cls='seat'+(g?' taken':'')+(!g&&S.sel?' target':'');
+    h+='<button type="button" class="'+cls+'" data-seat="'+i+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+(g?PEOPLE[g][0]+', seat '+(i+1):'Empty seat '+(i+1))+'">'+(g?'<span class="face'+(S.sel===g?' sel':'')+'">'+face(g,md[g])+'<span class="nm">'+PEOPLE[g][0]+'</span></span>':'<span class="plate">empty</span>')+'</button>';
+  }
+  $('table').innerHTML=h;
+  const waiting=p.guests.filter(g=>so[g]==null);
+  $('waiting').innerHTML=waiting.length?waiting.map(g=>'<button type="button" class="g'+(S.sel===g?' sel':'')+'" data-g="'+g+'"><span class="face">'+face(g,md[g])+'<span class="nm">'+PEOPLE[g][0]+'</span></span></button>').join(''):'<span class="hint" style="margin:auto 0">Everyone is seated.</span>';
+  $('clues').innerHTML=p.clues.map(c=>{const v=evalClue(c,so);return '<li class="'+(v===true?'t':v===false?'f':'')+'"><span class="mark">'+(v===true?'✓':v===false?'✗':'·')+'</span><span>'+c[3]+'</span></li>'}).join('');
+  const all=['G',...p.guests],hap=all.filter(g=>md[g]==='happy').length;
+  $('moves').textContent=S.moves;$('happy').textContent=hap+'/'+all.length;
+  $('hint').textContent=S.won?'Dinner is served.':S.sel?'Now tap an empty seat for '+PEOPLE[S.sel][0]+'.':'Tap a guest, then tap an empty seat. Tap a seated guest to stand them up.';
+  if(S.won){$('win').innerHTML='<div class="win"><h2>Dinner is served!</h2><p>Everyone is happy, in '+S.moves+' moves.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre id="txt">'+shareText()+'</pre></div>'}else $('win').innerHTML='';
+  let ch='';for(let n=0;n<Math.max(P.length,TODAY+1);n++){const r=store[n];ch+='<button type="button" class="chip'+(n===S.n?' on':'')+(r&&r.won?' done':'')+'" data-n="'+n+'">#'+(n+1)+(r&&r.won?' ✓':'')+'</button>'}
+  $('chips').innerHTML=ch;
+}
+function shareText(){return 'Dinner Party #'+(S.n+1)+' 🍽️\nEveryone happy in '+S.moves+' moves\n'+S.seats.map(()=>'😊').join('')}
+function check(){
+  const so=seatOf();
+  if(S.p.guests.every(g=>so[g]!=null)&&S.p.clues.every(c=>evalClue(c,so)===true))S.won=true;
+  store[S.n]={seats:S.seats,moves:S.moves,won:S.won};save();
+}
+$('table').addEventListener('click',e=>{
+  const b=e.target.closest('.seat');if(!b||S.won)return;const i=+b.dataset.seat,g=S.seats[i];
+  if(g==='G'){S.sel=null;render();return}
+  if(g){S.seats[i]=null;S.sel=g;check();render();return}
+  if(S.sel){const old=S.seats.indexOf(S.sel);if(old>-1)S.seats[old]=null;S.seats[i]=S.sel;S.sel=null;S.moves++;check();render()}
+});
+$('waiting').addEventListener('click',e=>{const b=e.target.closest('.g');if(!b||S.won)return;S.sel=S.sel===b.dataset.g?null:b.dataset.g;render()});
+$('reset').addEventListener('click',()=>{S.seats=Array(N).fill(null);S.seats[0]='G';S.sel=null;S.moves=0;S.won=false;store[S.n]=null;save();render()});
+$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(shareText()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>

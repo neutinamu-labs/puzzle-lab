@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Liar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE light detective comedy
+   IDEA a police line-up of cartoon suspects, each with a speech bubble
+   PICTURE the line-up itself: big faces, bubbles, one gets accused
+   COLOUR deep teal band, white ground, coral accent for the accusation, suspects in flat colours
+   TYPE Fredoka for titles and names, Inter for statements
+   LAYOUT one column to 680px: band with round dots, mystery title, suspect cards in a grid, reveal */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111517);--ink:light-dark(#151a1c,#eef2f2);--muted:light-dark(#5a6366,#a2acaf);--band:light-dark(#0e6b6e,#0c5a5c);--coral:light-dark(#f2545b,#ff6b72);--panel:light-dark(#f3f6f6,#1a2022);--edge:light-dark(#d5dddd,#334043);--ok:light-dark(#1f8a4c,#43b673)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.nm{font-family:Fredoka,Inter,sans-serif;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(32px,8vw,44px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}
+.top a{color:#fff;font-size:14px}
+.rounds{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.rd{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.rd.cur{background:rgba(255,255,255,.4)}
+.rd.w{background:#43d17f;border-color:#43d17f}
+.rd.l{background:var(--coral);border-color:var(--coral)}
+.day{text-align:right;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>One Liar</h1><p>Exactly one suspect is lying. Who?</p></div>
+  <div class="day"><div class="rounds" id="rounds"></div><span id="dayLbl"></span></div>
+</div></header>
+
+<style>
+.case{padding-top:20px}
+.case .k{font-size:13px;font-weight:600;color:var(--coral)}
+.case h2{margin:2px 0 0;font-size:26px;line-height:1.15}
+.case p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.sus{position:relative;border:2px solid var(--edge);border-radius:14px;background:var(--panel);padding:12px;text-align:left;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start;min-height:96px}
+.sus svg{width:56px;height:56px}
+.sus .nm{font-size:18px;display:block;line-height:1.1}
+.sus q{display:block;margin-top:4px;font-size:15px;quotes:none}
+.sus.pick{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral)}
+.sus.liar{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--panel))}
+.sus .tag{position:absolute;top:-10px;right:10px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--coral);color:#fff}
+.sus .tag.c{background:var(--ink);color:var(--bg);right:auto;left:10px}
+.tv{font-size:13px;font-weight:600;margin-top:4px;display:block}
+.tv.t{color:var(--ok)}.tv.f{color:var(--coral)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel);border-left:5px solid var(--ok)}
+.verdict.bad{border-left-color:var(--coral)}
+.verdict h3{margin:0;font-family:Fredoka,sans-serif;font-size:22px}
+.verdict p{margin:6px 0 0;font-size:15px}
+.done{margin-top:20px;padding:18px;border-radius:12px;background:var(--panel);border-top:5px solid var(--band)}
+.done h2{margin:0;font-size:26px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:26px}
+.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:20px 0 40px}
+.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;min-width:64px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}
+.chip.on{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+</style>
+<main class="wrap">
+  <section class="case" id="case"></section>
+  <div class="lineup" id="lineup"></div>
+  <div class="ctrl" id="ctrl"></div>
+  <div id="verdict"></div>
+  <div id="done"></div>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>Exactly one suspect did it, and exactly one suspect is lying. Everyone else tells the truth.</li>
+    <li>Tap the suspect you think is lying, then press Accuse. One accusation per case.</li>
+    <li>Tip: try each suspect as the culprit and count how many statements would be false. Only one choice leaves exactly one lie.</li>
+    <li>Three cases a day: easy, medium, hard.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
+</main>
+
+<script>
+{
+const NAMES=[['Pip','#f2994a'],['Moe','#2f80ed'],['Tess','#9b51e0'],['Rex','#27ae60'],['Lulu','#e84393'],['Otto','#c9a227'],['Wren','#00a3a3'],['Babs','#eb5757'],['Ziggy','#3d7be0'],['Dot','#8e6c4c']];
+const CASES=[['Who ate the last dumpling?','ate the last dumpling'],['Who broke the vase?','broke the vase'],['Who let the cat out?','let the cat out'],['Who stole the TV remote?','stole the remote'],['Who drank all the milk?','drank the milk'],['Who sat on the birthday cake?','sat on the cake'],['Who hid Grandma\'s glasses?','hid the glasses'],['Who ate the homework?','ate the homework'],['Who took the good scissors?','took the scissors'],['Who left the gate open?','left the gate open']];
+const START=new Date(2026,11,6),DAY=864e5,KEY='ol-v1',SIZES=[3,4,5],LBL=['Easy','Medium','Hard'];
+const $=id=>document.getElementById(id);
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const pickOther=(r,n,not)=>{let x;do{x=Math.floor(r()*n)}while(not.includes(x));return x};
+function makeStatement(r,s,n){
+  const t=r();
+  if(t<.22)return{k:'me',f:c=>c!==s};
+  if(t<.42){const x=pickOther(r,n,[s]);return{k:'acc',x,f:c=>c===x}}
+  if(t<.62){const x=pickOther(r,n,[s]);return{k:'def',x,f:c=>c!==x}}
+  if(t<.82){const x=pickOther(r,n,[]),y=pickOther(r,n,[x]);return{k:'or',x,y,f:c=>c===x||c===y}}
+  const x=pickOther(r,n,[s]),y=pickOther(r,n,[x,s]);return{k:'nor',x,y,f:c=>c!==x&&c!==y};
+}
+function solve(st,n){const ok=[];for(let c=0;c<n;c++){const falses=st.map((s,i)=>s.f(c)?-1:i).filter(i=>i>-1);if(falses.length===1)ok.push({c,liar:falses[0]})}return ok}
+function gen(day,round){
+  const n=SIZES[round],r=rng(day*7331+round*101+17);
+  const pool=NAMES.map((x,i)=>i);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const who=pool.slice(0,n);
+  for(let tries=0;tries<5000;tries++){
+    const st=who.map((_,s)=>makeStatement(r,s,n));
+    if(round>0&&st.every(s=>s.k==='me'))continue;
+    const sol=solve(st,n);
+    if(sol.length===1)return{n,who,st,sol:sol[0],cs:CASES[(day*3+round)%CASES.length]};
+  }
+  return null;
+}
+function text(s,p){const N=i=>NAMES[p.who[i]][0];
+  if(s.k==='me')return 'It wasn\'t me.';
+  if(s.k==='acc')return 'It was '+N(s.x)+'.';
+  if(s.k==='def')return 'It wasn\'t '+N(s.x)+'.';
+  if(s.k==='or')return 'It was '+N(s.x)+' or '+N(s.y)+'.';
+  return 'It wasn\'t '+N(s.x)+', and it wasn\'t '+N(s.y)+'.';
+}
+function textFor(s,p,speaker){
+  const fix=t=>t.replace(new RegExp('\\b'+NAMES[p.who[speaker]][0]+'\\b','g'),'me');
+  return fix(text(s,p));
+}
+function face(col,mood){
+  const m=mood==='sly'?'<path d="M17 31 Q26 35 34 29" fill="none" stroke="#151a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M14 18 L21 20" stroke="#151a1c" stroke-width="2.4" stroke-linecap="round"/>':mood==='ok'?'<path d="M17 29 Q25 37 33 29" fill="none" stroke="#151a1c" stroke-width="2.6" stroke-linecap="round"/>':'<path d="M19 31 H31" stroke="#151a1c" stroke-width="2.6" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="26" r="21" fill="'+col+'" stroke="#151a1c" stroke-width="2"/><ellipse cx="18" cy="23" rx="2.8" ry="3.4" fill="#151a1c"/><ellipse cx="32" cy="23" rx="2.8" ry="3.4" fill="#151a1c"/>'+m+'</svg>';
+}
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const TODAY=todayN();let S;
+function init(day){
+  const rec=store[day]||{picks:[null,null,null]};
+  S={day,picks:rec.picks.slice(),round:0,sel:null,puz:[0,1,2].map(r=>gen(day,r))};
+  S.round=S.picks.findIndex(p=>p===null);if(S.round<0)S.round=2;
+  render();
+}
+function render(){
+  const p=S.puz[S.round],answered=S.picks[S.round]!==null,pick=S.picks[S.round];
+  $('dayLbl').textContent='Day #'+(S.day+1);
+  $('rounds').innerHTML=[0,1,2].map(r=>{const v=S.picks[r];const w=v!==null&&v===S.puz[r].sol.liar;return '<span class="rd'+(v===null?(r===S.round?' cur':''):w?' w':' l')+'" title="'+LBL[r]+'"></span>'}).join('');
+  $('case').innerHTML='<div class="k">Case '+(S.round+1)+' of 3 · '+LBL[S.round]+'</div><h2>'+p.cs[0]+'</h2><p>One of these '+p.n+' '+p.cs[1]+'. Exactly one of them is lying.</p>';
+  $('lineup').innerHTML=p.who.map((w,i)=>{
+    const isL=answered&&i===p.sol.liar,isC=answered&&i===p.sol.c,v=p.st[i].f(p.sol.c);
+    const mood=answered?(isL?'sly':'ok'):'';
+    return '<button type="button" class="sus'+(S.sel===i&&!answered?' pick':'')+(isL?' liar':'')+'" data-i="'+i+'"'+(answered?' disabled':'')+'>'+(isL?'<span class="tag">Liar</span>':'')+(isC?'<span class="tag c">Did it</span>':'')+face(NAMES[w][1],mood)+'<span><span class="nm">'+NAMES[w][0]+'</span><q>"'+textFor(p.st[i],p,i)+'"</q>'+(answered?'<span class="tv '+(v?'t':'f')+'">'+(v?'True':'False')+'</span>':'')+'</span></button>';
+  }).join('');
+  let c='';
+  if(!answered)c='<button class="btn acc" id="accuse" type="button"'+(S.sel===null?' disabled':'')+'>'+(S.sel===null?'Tap the liar':'Accuse '+NAMES[p.who[S.sel]][0]+' of lying')+'</button>';
+  else if(S.round<2&&S.picks[S.round+1]===null)c='<button class="btn main" id="next" type="button">Next case</button>';
+  $('ctrl').innerHTML=c;
+  if(answered){
+    const right=pick===p.sol.liar,L=NAMES[p.who[p.sol.liar]][0],C=NAMES[p.who[p.sol.c]][0];
+    $('verdict').innerHTML='<div class="verdict'+(right?'':' bad')+'"><h3>'+(right?'Caught them!':'Not quite. '+NAMES[p.who[pick]][0]+' was telling the truth.')+'</h3><p>'+C+' '+p.cs[1]+'. With '+C+' as the culprit, only '+L+'\'s statement is false. Any other culprit would make more (or fewer) than one statement false.</p></div>';
+  }else $('verdict').innerHTML='';
+  const fin=S.picks.every(x=>x!==null);
+  if(fin){$('done').innerHTML='<div class="done"><h2>'+score()+' of 3 liars caught</h2><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+shareText()+'</pre></div>'}else $('done').innerHTML='';
+  let ch='';for(let n=0;n<=Math.max(13,TODAY);n++){const r=store[n];const f=r&&r.picks&&r.picks.every(x=>x!==null);ch+='<button type="button" class="chip'+(n===S.day?' on':'')+'" data-n="'+n+'">#'+(n+1)+(f?' ✓':'')+'</button>'}
+  $('chips').innerHTML=ch;
+}
+const score=()=>S.picks.filter((v,r)=>v===S.puz[r].sol.liar).length;
+const shareText=()=>'One Liar #'+(S.day+1)+'\n'+S.picks.map((v,r)=>v===S.puz[r].sol.liar?'🟩':'🟥').join('')+' '+score()+'/3 liars caught';
+$('lineup').addEventListener('click',e=>{const b=e.target.closest('.sus');if(!b||S.picks[S.round]!==null)return;S.sel=+b.dataset.i;render()});
+$('ctrl').addEventListener('click',e=>{
+  if(e.target.closest('#accuse')&&S.sel!==null){S.picks[S.round]=S.sel;S.sel=null;store[S.day]={picks:S.picks};save();render();$('verdict').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(e.target.closest('#next')){S.round++;S.sel=null;render();window.scrollTo({top:0,behavior:'smooth'})}
+});
+$('done').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(shareText()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+$('rounds').addEventListener('click',()=>{});
+init(TODAY);
+}
+</script>
+</body>
+</html>

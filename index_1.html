@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly test lab
+   IDEA three game boxes on a shelf, each in its own colour
+   PICTURE three big coloured cards, each with a small drawing of its game
+   COLOUR white ground, ink, each card in its game's colour (yellow, tomato, teal)
+   TYPE Fredoka titles, Inter text
+   LAYOUT title, three cards in a row on a laptop, stacked on a phone, short note on testing */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#151617,#f1f0ec);--muted:light-dark(#5b5e63,#a6a9ae);--edge:light-dark(#dedcd6,#36383c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(24px,5vw,56px) 16px 48px}
+h1{margin:0;font-size:clamp(36px,7vw,52px);line-height:1.05}
+.lede{margin:8px 0 0;font-size:18px;color:var(--muted);max-width:60ch}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:780px){.shelf{grid-template-columns:minmax(0,1fr)}}
+.box{display:grid;grid-template-rows:auto 1fr auto;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--edge);transition:transform .15s}
+.box:hover{transform:translateY(-3px)}
+.box:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.art{height:150px;display:grid;place-items:center}
+.art svg{height:110px;width:auto}
+.box .txt{padding:16px 18px 6px}
+.box h2{margin:0;font-size:26px}
+.box p{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.go{padding:12px 18px 18px;font-weight:600}
+.y .art{background:#ffd23f}.r .art{background:#d9442b}.t .art{background:#0e6b6e}
+.note{margin-top:28px;padding:16px 18px;border-radius:12px;border:1px solid var(--edge);font-size:15px;max-width:70ch}
+.note b{font-family:Fredoka,sans-serif;font-size:17px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Puzzle Lab</h1>
+  <p class="lede">Three rough daily deduction games. No trivia, nothing to know in advance. Play each for a few days and see which one you actually want to come back to.</p>
+  <div class="shelf">
+    <a class="box y" href="secret-rule.html">
+      <div class="art"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="8" y="22" width="144" height="56" rx="10" fill="#fff" stroke="#141519" stroke-width="3"/><circle cx="38" cy="50" r="15" fill="#e63946" stroke="#141519" stroke-width="3"/><rect x="64" y="35" width="30" height="30" rx="3" fill="#2457d6" stroke="#141519" stroke-width="3"/><polygon points="122,33 139,66 105,66" fill="#f7c21a" stroke="#141519" stroke-width="3" stroke-linejoin="round"/><text x="140" y="20" font-family="Fredoka,sans-serif" font-size="22" fill="#141519">?</text></svg></div>
+      <div class="txt"><h2>Secret Rule</h2><p>Some cards fit a hidden rule. Test cards, spot the pattern, pass the exam. Then set a rule to stump a friend.</p></div>
+      <div class="go">Play →</div>
+    </a>
+    <a class="box r" href="dinner-party.html">
+      <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="80" cy="55" r="34" fill="#b9874f" stroke="#1b1a19" stroke-width="3"/><g stroke="#1b1a19" stroke-width="2.5"><circle cx="80" cy="12" r="11" fill="#7a5af5"/><circle cx="122" cy="34" r="11" fill="#2f80ed"/><circle cx="122" cy="78" r="11" fill="#f2994a"/><circle cx="80" cy="99" r="11" fill="#27ae60"/><circle cx="38" cy="78" r="11" fill="#eb5757"/><circle cx="38" cy="34" r="11" fill="#9b51e0"/></g></svg></div>
+      <div class="txt"><h2>Dinner Party</h2><p>Seat six fussy guests around the table so every house rule is met and nobody storms off.</p></div>
+      <div class="go">Play →</div>
+    </a>
+    <a class="box t" href="one-liar.html">
+      <div class="art"><svg viewBox="0 0 170 100" aria-hidden="true"><g stroke="#151a1c" stroke-width="2.5"><circle cx="30" cy="62" r="20" fill="#f2994a"/><circle cx="85" cy="62" r="20" fill="#f2545b"/><circle cx="140" cy="62" r="20" fill="#2f80ed"/></g><rect x="60" y="8" width="50" height="24" rx="8" fill="#fff" stroke="#151a1c" stroke-width="2.5"/><text x="85" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" fill="#151a1c">not me!</text></svg></div>
+      <div class="txt"><h2>One Liar</h2><p>Three quick cases a day. Everyone gives a statement, exactly one suspect is lying. Catch them.</p></div>
+      <div class="go">Play →</div>
+    </a>
+  </div>
+  <p class="note"><b>Test build.</b> Each game remembers your progress in this browser, and every game has a list of all its puzzles at the bottom so you can try more than today's.</p>
+</main>
+</body>
+</html>
