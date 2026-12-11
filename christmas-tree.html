@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Tree Balance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE cosy, quiet, a little magic at the end
+   IDEA looking out of a frosty window at a snowy village, with a mobile of fir branches hanging in front that becomes a lit tree
+   PICTURE the window scene: snow outside, frost gathering in the pane corners, three balancing branches with ornaments
+   COLOUR night blue outside, warm wood frame, pine green branches, gold and Christmas red accents
+   TYPE Fredoka titles and numbers, Inter text
+   LAYOUT one column to 560px: red band, the window (the picture), ornament tray, branch readouts, result */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#141012);--ink:light-dark(#2a1d17,#f4ece4);--muted:light-dark(#6e5f56,#b3a69d);--red:#b3261e;--gold:#d4a017;--pine:#2f6b3f;--panel:light-dark(#f6efe4,#1f1a1b);--edge:light-dark(#e3d6c4,#3d3436);--ok:light-dark(#1f8a4c,#4bc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(28px,7.5vw,40px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}.top a{color:#fff;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+.goal{margin:14px 0 0;font-size:15px}.goal b{font-family:Fredoka,sans-serif}
+.win-dow{margin-top:12px;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.win-dow svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.hook{cursor:pointer}.obj{cursor:pointer}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="hanging-mobile.html">← Hanging Mobile</a><h1>Christmas Tree</h1><p>Balance the mobile and a Christmas tree lights up.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+<main class="wrap">
+  <p class="goal"><b>Goal:</b> hang all seven ornaments so <b>all three branches are level</b>, with <b>at least two ornaments on each lower branch</b>. Each branch is a see-saw: a side's pull is <b>weight × distance</b> (the numbers on the branch). The two lower branches hang from the top branch, so each one's <b>total weight</b> pulls on the hook it hangs from.</p>
+  <div class="win-dow"><svg id="svg" viewBox="0 0 400 430" role="img" aria-label="A frosty window with a tree-shaped mobile"></svg></div>
+
+<style>
+.tray{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;min-height:72px;padding:10px;border-radius:12px;background:var(--panel);align-items:center}
+.ob{width:66px;height:66px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);display:grid;place-items:center;padding:0}
+.ob.sel{outline:3px solid var(--gold);outline-offset:2px}
+.ob{position:relative}.wb{position:absolute;right:5px;bottom:5px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.2px solid #2a1d17;color:#b3261e;font-family:Fredoka,sans-serif;font-size:13px;line-height:18px;text-align:center}
+.orn{display:grid;place-items:center;align-content:center;border-radius:50%;border:2.5px solid var(--red);background:#fdf6e3;line-height:1;color:#2a1d17}
+.orn b{font-family:Fredoka,sans-serif;font-size:14px;color:var(--red);margin-top:1px}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0;min-height:21px}
+.read{margin-top:10px;display:grid;gap:4px;font-size:15px}
+.read b{font-family:Fredoka,sans-serif}
+.ok{color:var(--ok)}
+.stat{margin-top:8px;font-size:15px;color:var(--muted)}.stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.winbox{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--gold)}
+.winbox h2{margin:0;font-size:24px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:18px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+</style>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="tb-red" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a90"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-gold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#c99a0b"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-blue" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8d4ff"/><stop offset=".55" stop-color="#1f5fbf"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-green" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8f0b8"/><stop offset=".55" stop-color="#1e7a46"/><stop offset="1" stop-color="#111"/></radialGradient></defs></svg>
+  <div class="tray" id="tray"></div>
+  <p class="hint" id="hint"></p>
+  <div class="read" id="read"></div>
+  <div class="stat">Moves <b id="moves">0</b></div>
+  <div class="ctrl"><button class="btn" id="reset" type="button">Take everything down</button></div>
+  <div id="win"></div>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>Tap an ornament, then tap an empty hook (the dashed rings) to hang it. Tap a hanging ornament to take it back down.</li>
+    <li>Each ornament shows its weight. On each branch, add up weight × distance on the left and on the right; they must match.</li>
+    <li>The two lower branches hang from the top branch: on the top branch, each counts as its total weight at the hook it hangs from. Tip: balance the lower branches first.</li>
+    <li>Each lower branch needs at least two ornaments, and all seven must be hung.</li>
+    <li>Solve it and a lit Christmas tree appears behind your mobile.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
+</main>
+<script>
+{
+const ORN=[['🎀',1],['❄️',1],['🍬',1],['⭐',2],['🔔',2],['🧦',2],['🍪',2],['🕯️',3],['🎁',3],['⛄',3],['🦌',4],['🎅',4],['ball:red',2],['ball:gold',3],['ball:blue',1],['ball:green',2]];
+const TOPS=[-4,-3,-2,-1,1,2,3,4],SUBS=[-2,-1,1,2],NOBJ=7;
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;const f=()=>(s=s*16807%2147483647)/2147483647;f();f();f();return f}
+// structure: lower bar A hangs from top slot ha (<0), lower bar B from hb (>0); one of them on a long string
+function placementsWithTorque(slots,ws,target,memo,tag){
+  const key=tag+':'+target+':'+ws.slice().sort().join(',');if(memo.has(key))return memo.get(key);
+  const used=Array(slots.length).fill(false);let n=0;
+  (function rec(i,tq){if(i===ws.length){if(tq===target)n++;return}for(let s=0;s<slots.length;s++){if(used[s])continue;used[s]=true;rec(i+1,tq+ws[i]*slots[s]);used[s]=false}})(0,0);
+  memo.set(key,n);return n;
+}
+function countSolutions(T){
+  const memo=new Map(),ws=T.w,n=ws.length,topSlots=TOPS.filter(x=>x!==T.ha&&x!==T.hb);let total=0;
+  for(let code=0;code<3**n;code++){let c=code;const g=[[],[],[]];for(let i=0;i<n;i++){g[c%3].push(ws[i]);c=Math.floor(c/3)}
+    if(g[1].length<2||g[2].length<2||g[1].length>4||g[2].length>4||g[0].length>topSlots.length)continue;
+    const fa=placementsWithTorque(SUBS,g[1],0,memo,'s');if(!fa)continue;const fb=placementsWithTorque(SUBS,g[2],0,memo,'s');if(!fb)continue;
+    const WA=g[1].reduce((a,b)=>a+b,0),WB=g[2].reduce((a,b)=>a+b,0);
+    const ft=placementsWithTorque(topSlots,g[0],-(WA*T.ha+WB*T.hb),memo,'t'+T.ha+T.hb);total+=fa*fb*ft}
+  return total;
+}
+function makeTree(n){
+  for(let a=0;a<300;a++){const r=rng(n*6007+a*131+11),pool=ORN.map((o,i)=>i);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const objs=[];let balls=0;for(const i of pool){const b=ORN[i][0].startsWith('ball:');if(b&&balls>=2)continue;if(b)balls++;objs.push(ORN[i]);if(objs.length===NOBJ)break}
+    if(!balls)continue;
+    const ha=[-3,-2][Math.floor(r()*2)],hb=[2,3][Math.floor(r()*2)],longB=r()<.5;
+    const T={objs,w:objs.map(o=>o[1]),ha,hb,longB};const sol=countSolutions(T);
+    if(sol>0)return Object.assign(T,{solutions:sol})}
+  return null;
+}
+// place[k] = ['t',x] | ['a',x] | ['b',x] | null
+function barState(T,place){const st={t:{tq:0,l:0,r:0,n:0},a:{tq:0,l:0,r:0,n:0,W:0},b:{tq:0,l:0,r:0,n:0,W:0}};
+  place.forEach((p,k)=>{if(!p)return;const s=st[p[0]],w=T.w[k],x=p[1];s.tq+=w*x;s.n++;if(x<0)s.l+=w*-x;else s.r+=w*x;if(p[0]!=='t')s.W+=w});
+  for(const [bar,h] of [['a',T.ha],['b',T.hb]]){const W=st[bar].W;st.t.tq+=W*h;if(h<0)st.t.l+=W*-h;else st.t.r+=W*h}
+  return st}
+function solved(T,place){if(!place.every(Boolean))return false;const s=barState(T,place);return s.t.tq===0&&s.a.tq===0&&s.b.tq===0&&s.a.n>=2&&s.b.n>=2}
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,11),DAY=864e5,KEY='xt-v2';
+const RING=['#c0392b','#1e7a46','#d4a017','#2b6cb0','#b83280'];
+const LIGHTS=['#ff5a5a','#ffd23f','#5ab0ff','#7dff8a','#ff7ad9'];
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const TODAY=todayN();let S,ang={t:0,a:0,b:0},vel={t:0,a:0,b:0},raf=null,tick=0,winT=0;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// static scenery, built once
+const SNOW=Array.from({length:70},(_,i)=>{const r=rng(i*7919+104729);return[r()*400,r()*430,6+r()*12,.7+r()*1.6]});
+const sr=rng(424242);
+const HOUSES=Array.from({length:7},(_,i)=>({x:i*62-10+sr()*20,w:40+sr()*18,h:26+sr()*22}));
+function scenery(){
+  let h='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1633"/><stop offset="1" stop-color="#2a3f6b"/></linearGradient>'+
+  '<radialGradient id="frost"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="glow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="400" height="430" fill="url(#sky)"/><circle cx="330" cy="70" r="20" fill="#f4f1e0" opacity=".9"/>'+
+  '<path d="M0 330 Q90 290 180 320 T400 305 V430 H0Z" fill="#cfd9ea"/><path d="M0 360 Q120 330 240 355 T400 345 V430 H0Z" fill="#e8eef7"/>';
+  HOUSES.forEach((o,i)=>{const y=352-o.h;h+='<rect x="'+o.x+'" y="'+y+'" width="'+o.w+'" height="'+o.h+'" fill="#3a3550"/><polygon points="'+(o.x-4)+','+y+' '+(o.x+o.w/2)+','+(y-16)+' '+(o.x+o.w+4)+','+y+'" fill="#f2f5fb"/><rect x="'+(o.x+o.w*.3)+'" y="'+(y+8)+'" width="8" height="8" fill="#ffd27a"/>'});
+  return h;
+}
+const SCENE=scenery();
+function frame(){// window frame, mullions, frost and gathered snow, drawn over the outside scene
+  const wood='#7a5232',F=16,M=10;let h='';
+  h+='<rect x="'+(200-M/2)+'" y="0" width="'+M+'" height="430" fill="'+wood+'"/><rect x="0" y="'+(215-M/2)+'" width="400" height="'+M+'" fill="'+wood+'"/>';
+  const corners=[[F,F],[400-F,F],[F,430-F],[400-F,430-F],[200-M/2,F],[200+M/2,F],[200-M/2,430-F],[200+M/2,430-F],[F,215-M/2],[F,215+M/2],[400-F,215-M/2],[400-F,215+M/2],[200-M/2,215-M/2],[200+M/2,215-M/2],[200-M/2,215+M/2],[200+M/2,215+M/2]];
+  corners.forEach(c=>h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="34" fill="url(#frost)"/>');
+  // snow drifts on the bottom edge of each pane, heaped in the corners
+  const drift=(x0,x1,y)=>{const m=(x0+x1)/2;return '<path d="M'+x0+' '+y+' L'+x0+' '+(y-16)+' Q'+(x0+22)+' '+(y-6)+' '+(x0+44)+' '+(y-3)+' Q'+m+' '+(y+1)+' '+(x1-44)+' '+(y-3)+' Q'+(x1-22)+' '+(y-6)+' '+x1+' '+(y-16)+' L'+x1+' '+y+'Z" fill="#fbfdff"/>'};
+  h+=drift(F,200-M/2,215-M/2)+drift(200+M/2,400-F,215-M/2)+drift(F,200-M/2,430-F)+drift(200+M/2,400-F,430-F);
+  h+='<rect x="'+F/2+'" y="'+F/2+'" width="'+(400-F)+'" height="'+(430-F)+'" fill="none" stroke="'+wood+'" stroke-width="'+F+'"/>';
+  return h;
+}
+const FRAME=frame();
+function init(n){
+  const T=makeTree(n);S={n,T,place:T.objs.map(()=>null),sel:null,moves:0,won:false};
+  const r=store[n];if(r){S.place=r.place;S.moves=r.moves;S.won=r.won}
+  ang={t:0,a:0,b:0};vel={t:0,a:0,b:0};winT=S.won?1:0;
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  render();loop();
+}
+const PT=[200,78],SPT=34,SPS=26,SHORT=100,LONG=206;
+const ANCH=[[200,104],[166,168],[236,162],[136,232],[264,226],[176,296],[252,300]];
+const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const glideE=()=>ease((winT-.2)/.8);
+const BALL_EMOJI={red:'🔴',gold:'🟡',blue:'🔵',green:'🟢'};
+const isBall=o=>o[0].startsWith('ball:'),ballCol=o=>o[0].slice(5);
+const DEFS2='<defs>'+['red,#ff9a90,#b3261e','gold,#fff2a8,#c99a0b','blue,#a8d4ff,#1f5fbf','green,#a8f0b8,#1e7a46'].map(c=>{const [n,l,d]=c.split(',');return '<radialGradient id="b-'+n+'" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="'+l+'"/><stop offset=".55" stop-color="'+d+'"/><stop offset="1" stop-color="#111" stop-opacity=".9"/></radialGradient>'}).join('')+
+ '<linearGradient id="tier" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa368"/><stop offset=".45" stop-color="#2a7a47"/><stop offset="1" stop-color="#0f3d22"/></linearGradient>'+
+ '<linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a3e"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>'+
+ '<radialGradient id="lglow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+function pivot(bar){if(bar==='t')return PT;const h=bar==='a'?S.T.ha:S.T.hb,hp=slotPt('t',h),L=(bar==='b')===S.T.longB?LONG:SHORT;return[hp[0],hp[1]+L]}
+function slotPt(bar,x){const p=pivot(bar),sp=bar==='t'?SPT:SPS;return[p[0]+x*sp*Math.cos(ang[bar]),p[1]+x*sp*Math.sin(ang[bar])]}
+function branch(bar,half){// a twig with tapered tufts of pine needles, drawn in the branch's own rotated frame
+  const p=pivot(bar),deg=ang[bar]*180/Math.PI;let h='<g transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+deg.toFixed(2)+')">';
+  const cols=['#1f5a35','#2f7a47','#3f9258','#286b3e'];
+  for(let x=-half,i=0;x<=half;x+=4.5,i++){const tp=1-.45*Math.abs(x)/half,len=11*tp;h+='<line x1="'+x.toFixed(1)+'" y1="0" x2="'+(x-5).toFixed(1)+'" y2="'+(-len).toFixed(1)+'" stroke="'+cols[i%4]+'" stroke-width="2.2" stroke-linecap="round"/><line x1="'+x.toFixed(1)+'" y1="0" x2="'+(x-5).toFixed(1)+'" y2="'+len.toFixed(1)+'" stroke="'+cols[(i+2)%4]+'" stroke-width="2.2" stroke-linecap="round"/>'}
+  h+='<line x1="'+(-half-4)+'" y1="0" x2="'+(half+4)+'" y2="0" stroke="#5b3a22" stroke-width="3" stroke-linecap="round"/></g>';
+  return h;
+}
+function treeLayer(a){
+  if(a<=0)return'';const cx=200;let h='<g opacity="'+a.toFixed(2)+'">';
+  h+='<ellipse cx="'+cx+'" cy="377" rx="105" ry="8" fill="#0b1633" opacity=".18"/><rect x="'+(cx-15)+'" y="330" width="30" height="46" rx="3" fill="url(#trunk)"/>';
+  const tiers=[[40,128,58],[92,196,88],[150,262,118],[208,336,150]];
+  tiers.forEach(([y0,y1,w],i)=>{let d='M'+cx+' '+y0+' L'+(cx+w)+' '+y1;const n=5+i;for(let k=n;k>0;k--){const x0=cx-w+2*w*k/n,x1=cx-w+2*w*(k-1)/n;d+=' Q'+((x0+x1)/2).toFixed(1)+' '+(y1+10)+' '+x1.toFixed(1)+' '+y1}d+=' Z';
+    h+='<path d="'+d+'" fill="url(#tier)"/>';if(i<tiers.length-1)h+='<path d="M'+(cx-w*.9)+' '+(y1-2)+' Q'+cx+' '+(y1+12)+' '+(cx+w*.9)+' '+(y1-2)+' L'+(cx+w*.7)+' '+(y1+6)+' Q'+cx+' '+(y1+18)+' '+(cx-w*.7)+' '+(y1+6)+'Z" fill="#0b2e19" opacity=".35"/>';
+    h+='<path d="M'+cx+' '+(y0+6)+' L'+(cx-w*.55)+' '+(y1-6)+'" stroke="#7fd39a" stroke-width="2" opacity=".25"/>'});
+  let li=0;tiers.forEach(([y0,y1,w])=>{for(let k=0;k<=7;k++){const u=k/7,x=cx-w*.82+w*1.64*u,y=y1-14-Math.sin(u*Math.PI)*-8;const tw=reduce?1:.4+.6*Math.abs(Math.sin(tick*.05+li*1.7)),c=LIGHTS[li%LIGHTS.length];
+    h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5" fill="'+c+'" opacity="'+(.22*tw).toFixed(2)+'"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+c+'" opacity="'+(.6+.4*tw).toFixed(2)+'"/><circle cx="'+(x-.8).toFixed(1)+'" cy="'+(y-.8).toFixed(1)+'" r=".9" fill="#fff" opacity="'+(.7*tw).toFixed(2)+'"/>';li++}});
+  h+='<circle cx="'+cx+'" cy="38" r="'+(28+(reduce?0:Math.sin(tick*.06)*3))+'" fill="url(#glow)"/>'+star(cx,38,17);
+  return h+'</g>';
+}
+function star(cx,cy,r){let pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;pts.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return '<polygon points="'+pts.join(' ')+'" fill="#ffd23f" stroke="#c99a0b" stroke-width="1.5"/>'}
+function badge(x,y,w){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="8.5" fill="#fff" stroke="#2a1d17" stroke-width="1.2"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11.5" font-weight="700" text-anchor="middle" fill="#b3261e" font-family="Fredoka,Inter,sans-serif">'+w+'</text>'}
+function ballSvg(col,cx,cy,r){return '<rect x="'+(cx-r*.28).toFixed(1)+'" y="'+(cy-r-r*.32).toFixed(1)+'" width="'+(r*.56).toFixed(1)+'" height="'+(r*.36).toFixed(1)+'" rx="2" fill="#d4a017" stroke="#9a7208" stroke-width="1"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="url(#b-'+col+')"/><ellipse cx="'+(cx-r*.35).toFixed(1)+'" cy="'+(cy-r*.4).toFixed(1)+'" rx="'+(r*.28).toFixed(1)+'" ry="'+(r*.16).toFixed(1)+'" fill="#fff" opacity=".75" transform="rotate(-30 '+(cx-r*.35).toFixed(1)+' '+(cy-r*.4).toFixed(1)+')"/>'}
+function objSvg(k,x,hy,str){const T=S.T,o=T.objs[k],w=T.w[k],sz0=20+w*6,cy0=hy+str+sz0*.5+2,e=S.won?glideE():0,a=ANCH[k%ANCH.length];
+  const sz=sz0*(1-.18*e),X=x+(a[0]-x)*e,cy=cy0+(a[1]-cy0)*e,fade=(1-e).toFixed(2);
+  return '<g class="obj" data-o="'+k+'"><line x1="'+x+'" y1="'+hy+'" x2="'+x+'" y2="'+(cy0-sz0*.42)+'" stroke="#d4a017" stroke-width="1.2" opacity="'+fade+'"/>'+(isBall(o)?ballSvg(ballCol(o),X,cy,sz*.4):'<text x="'+X.toFixed(1)+'" y="'+(cy+sz*.35).toFixed(1)+'" font-size="'+sz.toFixed(1)+'" text-anchor="middle" class="em">'+o[0]+'</text>')+'<g opacity="'+fade+'">'+badge(X+sz*.36,cy+sz*.3,w)+'</g>'+(S.won?'':'<rect x="'+(x-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(str+sz+6)+'" fill="transparent"/>')+'</g>'}
+function draw(){
+  const T=S.T,occ={};S.place.forEach((p,k)=>{if(p)occ[p[0]+':'+p[1]]=k});const tgt=S.sel!==null&&!S.won;
+  let h=DEFS2+SCENE;SNOW.forEach((f,i)=>{const y=(f[1]+tick*.02*f[2])%440-6,x=f[0]+Math.sin(tick*.008+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
+  h+=FRAME+treeLayer(Math.min(1,winT*1.6));
+  const ha=slotPt('t',T.ha),hb=slotPt('t',T.hb),pa=pivot('a'),pb=pivot('b');
+  const mob=S.won?(1-glideE()):1;h+='<g opacity="'+mob.toFixed(2)+'">';
+  h+='<line x1="'+PT[0]+'" y1="0" x2="'+PT[0]+'" y2="'+PT[1]+'" stroke="#d4a017" stroke-width="1.5"/>';
+  h+='<line x1="'+ha[0]+'" y1="'+ha[1]+'" x2="'+pa[0]+'" y2="'+pa[1]+'" stroke="#d4a017" stroke-width="1.5"/><line x1="'+hb[0]+'" y1="'+hb[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'" stroke="#d4a017" stroke-width="1.5"/>';
+  h+=branch('t',4.5*SPT)+branch('a',2.6*SPS)+branch('b',2.6*SPS);
+  const nums=(bar,slots)=>slots.forEach(x=>{const q=slotPt(bar,x);h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7.5" fill="#fdf6e3"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#1b2a1f" font-family="Inter">'+Math.abs(x)+'</text>'});
+  nums('t',TOPS);nums('a',SUBS);nums('b',SUBS);
+  [PT,pa,pb].forEach(p=>h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#d4a017"/>');
+  h+='</g>';
+  const hooks=(bar,slots)=>slots.forEach(x=>{if(bar==='t'&&(x===T.ha||x===T.hb))return;const q=slotPt(bar,x),hy=q[1]+10,k=occ[bar+':'+x],str=Math.abs(x)%2?8:26;
+    if(k!==undefined)h+=objSvg(k,q[0],hy,str);
+    else if(!S.won)h+='<g class="hook" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="15" fill="transparent"/><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="4.5" fill="#fdf6e3" stroke="#d4a017" stroke-width="2"/>'+(tgt?'<circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="10" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 3"/>':'')+'</g>'});
+  hooks('t',TOPS);hooks('a',SUBS);hooks('b',SUBS);
+  $('svg').innerHTML=h;
+}
+function loop(){cancelAnimationFrame(raf);
+  const step=()=>{const st=barState(S.T,S.place),tg={t:Math.max(-.35,Math.min(.35,st.t.tq*.012)),a:Math.max(-.5,Math.min(.5,st.a.tq*.07)),b:Math.max(-.5,Math.min(.5,st.b.tq*.07))};
+    for(const k of ['t','a','b']){if(reduce){ang[k]=tg[k]}else{vel[k]+=(tg[k]-ang[k])*.035;vel[k]*=.9;ang[k]+=vel[k]}}
+    if(S.won&&winT<1)winT=reduce?1:Math.min(1,winT+.009);tick++;draw();raf=requestAnimationFrame(step)};step()}
+function render(){
+  const T=S.T,free=T.objs.map((o,k)=>k).filter(k=>!S.place[k]);
+  $('tray').innerHTML=free.length?free.map(k=>{const o=T.objs[k],w=T.w[k];return '<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="Ornament, weight '+w+'">'+(isBall(o)?'<svg width="'+(22+w*6)+'" height="'+(22+w*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+ballSvg(ballCol(o),0,0,17).replace(/url\(#b-/,'url(#tb-')+'</svg>':'<span class="em" style="font-size:'+(20+w*5)+'px;line-height:1">'+o[0]+'</span>')+'<b class="wb">'+w+'</b></button>'}).join(''):'<span class="hint" style="margin:0">All seven ornaments are hung.</span>';
+  const st=barState(T,S.place),line=(nm,s,lower)=>'<div>'+nm+': left <b>'+s.l+'</b> · right <b>'+s.r+'</b> · '+(lower&&s.n<2?'needs 2+ ornaments':(s.tq===0?'<b class="ok">level ✓</b>':'tilting'))+'</div>';
+  $('read').innerHTML=line('Top branch (includes the weight of both lower branches)',st.t,false)+line('Left branch',st.a,true)+line('Right branch',st.b,true);
+  $('hint').textContent=S.won?'Merry Christmas! 🎄':S.sel!==null?'Now tap an empty hook (dashed ring).':free.length?'Tap an ornament, then a hook.':'Everything is hung, but not every branch is level yet.';
+  $('moves').textContent=S.moves;$('reset').disabled=S.won;
+  $('win').innerHTML=S.won?'<div class="winbox"><h2>The tree is lit! ✨</h2><p>All three branches balanced in '+S.moves+' moves.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  let ch='';for(let i=0;i<=Math.max(13,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
+}
+const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nLit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('');
+function after(){if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0}store[S.n]={place:S.place,moves:S.moves,won:S.won};save();render()}
+$('svg').addEventListener('pointerdown',e=>{if(S.won)return;
+  const o=e.target.closest('.obj');if(o){e.preventDefault();const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
+  const hk=e.target.closest('.hook');if(hk&&S.sel!==null){e.preventDefault();S.place[S.sel]=[hk.dataset.b,+hk.dataset.x];S.sel=null;S.moves++;after()}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
+$('reset').addEventListener('click',()=>{if(S.won)return;S.place=S.T.objs.map(()=>null);S.sel=null;after()});
+$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>

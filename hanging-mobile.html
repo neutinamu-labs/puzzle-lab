@@ -25,6 +25,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -36,23 +37,29 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top a{color:#fff;font-size:14px}
 .day{text-align:right;font-size:14px;line-height:1.2}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
 .stage{margin-top:16px;border-radius:16px;background:var(--sky);overflow:hidden}
-.stage svg{display:block;width:100%;height:auto}
+.stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
 .hook{cursor:pointer}
 .hook circle.h{fill:var(--bg);stroke:var(--acc);stroke-width:2.5}
-.hook.tgt circle.h{fill:var(--acc)}
+.hook.tgt circle.h{stroke-width:3}
+.ring{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:3 3}
 .obj{cursor:pointer}
 </style>
 <header class="top"><div class="wrap">
-  <div><a href="index.html">← Puzzle Lab</a><h1>Hanging Mobile</h1><p>Hang every object so the whole mobile balances.</p></div>
+  <div><a href="index.html">← Puzzle Lab</a><h1 id="ttl">Hanging Mobile</h1><p>Hang every object so the whole mobile balances.</p></div>
   <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
 </div></header>
 <main class="wrap">
+  <p class="goal"><b>Goal:</b> hang all five objects so <b>both bars are level</b>. Each bar is a see-saw: a side's pull is <b>weight × distance</b> from the middle (the numbers on the bars). The lower bar's total weight pulls on the hook it hangs from.</p>
   <div class="stage"><svg id="svg" viewBox="0 0 400 400" role="img" aria-label="The mobile"></svg></div>
 
 <style>
 .tray{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;min-height:72px;padding:10px;border-radius:12px;background:var(--panel);align-items:center}
-.ob{width:64px;height:64px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);display:grid;place-items:center;padding:0}
+.ob{width:70px;height:70px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);display:grid;place-items:center;padding:0}
 .ob.sel{outline:3px solid var(--acc);outline-offset:2px}
+.ob{position:relative}.wb{position:absolute;right:5px;bottom:5px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.2px solid #17191c;color:#c8553d;font-family:Fredoka,sans-serif;font-size:13px;line-height:18px;text-align:center}
+.orn{display:grid;place-items:center;align-content:center;border-radius:50%;border:2px solid var(--wire);background:var(--bg);line-height:1}.orn b{font-family:Fredoka,sans-serif;font-size:14px;color:var(--acc);margin-top:1px}
+body.xmas .stage{background:linear-gradient(#0f2a24,#173d33)}body.xmas .top{background:#b3261e}body.xmas .orn{border-color:#c0392b;background:#fdf6e3}body.xmas .orn b{color:#c0392b}
+.goal{margin:14px 0 0;font-size:15px}.goal b{font-family:Fredoka,sans-serif}
 .hint{font-size:14px;color:var(--muted);margin:8px 0 0;min-height:21px}
 .stat{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--muted);align-items:center}
 .stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
@@ -70,13 +77,13 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
   <div class="tray" id="tray"></div>
   <p class="hint" id="hint"></p>
   <div class="stat"><span>Moves <b id="moves">0</b></span><span id="lvl"></span></div>
-  <div class="ctrl"><button class="btn" id="wts" type="button">Show weights</button><button class="btn" id="reset" type="button">Take everything down</button></div>
+  <div class="ctrl"><button class="btn" id="wts" type="button">Show weights</button><button class="btn" id="reset" type="button">Take everything down</button><button class="btn" id="themeBtn" type="button"></button></div>
   <div id="win"></div>
   <details class="how"><summary>How to play</summary><ol>
     <li>Tap an object, then tap an empty hook to hang it. Tap a hanging object to take it back down.</li>
-    <li>Bigger objects are heavier. Things farther from a bar's middle pull harder, just like a see-saw.</li>
+    <li>Each object shows its weight. A side's pull is weight × distance from the bar's middle (the numbers on the bars), just like a see-saw. The readout under the mobile shows each side's total.</li>
     <li>The lower bar hangs from the top bar, so its whole weight pulls on that hook.</li>
-    <li>Hang everything with every bar level to finish. "Show weights" helps, but it's noted in your result.</li>
+    <li>Hang everything with both bars level to finish. Want a challenge? Turn on hard mode before your first move to hide the weights and work it out by watching the mobile tip.</li>
   </ol></details>
   <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
 </main>
@@ -85,6 +92,7 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
 /*SIM*/
 const OBJ=[['🪶',1],['🍃',1],['🦋',1],['⭐',2],['🐟',2],['🍐',2],['🌙',3],['🐚',3],['🔔',3],['⚓',4],['🪨',4],['🍉',4]];
 function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const OBJ_X=[['🎀',1],['❄️',1],['🍬',1],['⭐',2],['🔔',2],['🧦',2],['🍪',2],['🕯️',3],['🎁',3],['⛄',3],['🦌',4],['🎅',4]];
 const TOP=[-3,-2,-1,1,2,3],SUB=[-2,-1,1,2];
 function solve(L){
   const slots=[...TOP.filter(x=>x!==L.subAt).map(x=>['t',x]),...SUB.map(x=>['s',x])];
@@ -96,11 +104,11 @@ function solve(L){
   })(0);
   return{count,first,slots};
 }
-function makeLevel(n){
+function makeLevel(n,list){list=list||OBJ;
   for(let a=0;a<200;a++){
-    const r=rng(n*9157+a*31+5),pool=OBJ.map((o,i)=>i);
+    const r=rng(n*9157+a*31+5+(list===OBJ?0:777)),pool=list.map((o,i)=>i);
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-    const objs=pool.slice(0,5).map(i=>OBJ[i]),subAt=[-3,-2,2,3][Math.floor(r()*4)];
+    const objs=pool.slice(0,5).map(i=>list[i]),subAt=[-3,-2,2,3][Math.floor(r()*4)];
     const L={objs,w:objs.map(o=>o[1]),subAt};const s=solve(L);
     if(s.count>0&&s.count<=60)return Object.assign(L,{solutions:s.count});
   }
@@ -110,23 +118,29 @@ function torques(L,place){// place: obj index -> ['t',x] | ['s',x] | null
   let st=0,sw=0,tt=0;place.forEach((p,k)=>{if(!p)return;if(p[0]==='s'){st+=L.w[k]*p[1];sw+=L.w[k]}else tt+=L.w[k]*p[1]});
   return{sub:st,top:tt+sw*L.subAt,subW:sw};
 }
+function sides(L,place){let tl=0,tr=0,sl=0,sr=0,sw=0;place.forEach((p,k)=>{if(!p)return;const w=L.w[k],d=Math.abs(p[1]);if(p[0]==='s'){sw+=w;if(p[1]<0)sl+=w*d;else sr+=w*d}else{if(p[1]<0)tl+=w*d;else tr+=w*d}});
+  if(L.subAt<0)tl+=sw*Math.abs(L.subAt);else tr+=sw*Math.abs(L.subAt);return{tl,tr,sl,sr}}
 /*ENDSIM*/
 const $=id=>document.getElementById(id);
 const START=new Date(2026,11,11),DAY=864e5,KEY='hm-v1';
 const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+const now0=new Date(),SEASON=(now0.getMonth()===11)||(now0.getMonth()===0&&now0.getDate()<=6);
+let theme='plain';
+const sk=n=>(theme==='xmas'?'x':'')+n;
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const TODAY=todayN();let S,ang={top:0,sub:0},vel={top:0,sub:0},raf=null,spin=0;
 function init(n){
-  const L=makeLevel(n);
-  S={n,L,place:L.objs.map(()=>null),sel:null,moves:0,won:false,peek:false};
-  const r=store[n];if(r){S.place=r.place;S.moves=r.moves;S.won=r.won;S.peek=r.peek}
+  const L=makeLevel(n,theme==='xmas'?OBJ_X:OBJ);document.body.classList.toggle('xmas',theme==='xmas');
+  S={n,theme,L,place:L.objs.map(()=>null),sel:null,moves:0,won:false,hard:false,peek:true};
+  const r=store[sk(n)];if(r){S.place=r.place;S.moves=r.moves;S.won=r.won;S.hard=!!r.hard;S.peek=!S.hard}
   ang={top:0,sub:0};vel={top:0,sub:0};
   const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);
   $('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   render();loop();
 }
-const SP=30,SSP=26,PX=200,PY=62,SUBL=86,STR=44;
+const SP=30,SSP=26,PX=200,PY=50,SUBL=124,STR=30;
+const SNOW=Array.from({length:45},(_,i)=>{const r=rng(i*7919+104729);r();r();r();return[r()*400,r()*410,8+r()*14,.8+r()*1.6]});let snowT=0;
 const sizeOf=w=>20+w*7;
 function geom(){
   const ct=Math.cos(ang.top),sn=Math.sin(ang.top);
@@ -137,17 +151,27 @@ function geom(){
   return{tp,sp,spt,hookS};
 }
 function draw(){
-  const g=geom(),L=S.L,t=torques(L,S.place);
+  const g=geom(),L=S.L,X=S.theme==='xmas';
   const occ={};S.place.forEach((p,k)=>{if(p)occ[p[0]+p[1]]=k});
-  let h='<line x1="'+PX+'" y1="0" x2="'+PX+'" y2="'+PY+'" stroke="var(--wire)" stroke-width="1.5"/>';
-  const a=g.tp(-3.4),b=g.tp(3.4);h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--wire)" stroke-width="4" stroke-linecap="round"/>';
-  h+='<line x1="'+g.hookS[0]+'" y1="'+g.hookS[1]+'" x2="'+g.sp[0]+'" y2="'+g.sp[1]+'" stroke="var(--wire)" stroke-width="1.5"/>';
-  const c=g.spt(-2.4),d=g.spt(2.4);h+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+d[0]+'" y2="'+d[1]+'" stroke="var(--wire)" stroke-width="3.5" stroke-linecap="round"/>';
-  h+='<circle cx="'+PX+'" cy="'+PY+'" r="4" fill="var(--wire)"/><circle cx="'+g.sp[0]+'" cy="'+g.sp[1]+'" r="3.5" fill="var(--wire)"/>';
-  const hook=(bar,x,pt)=>{const k=occ[bar+x];
-    if(k!==undefined){const w=L.w[k],sz=sizeOf(w),y=pt[1]+STR;
-      return '<g class="obj" data-o="'+k+'"><line x1="'+pt[0]+'" y1="'+pt[1]+'" x2="'+pt[0]+'" y2="'+(y-sz*.42)+'" stroke="var(--wire)" stroke-width="1.2"/><text x="'+pt[0]+'" y="'+(y+sz*.35)+'" font-size="'+sz+'" text-anchor="middle" class="em">'+L.objs[k][0]+'</text>'+(S.peek?'<text x="'+(pt[0]+sz*.45)+'" y="'+(y-sz*.3)+'" font-size="11" font-weight="700" fill="var(--acc)" font-family="Inter">'+w+'</text>':'')+'<rect x="'+(pt[0]-sz/2)+'" y="'+(pt[1])+'" width="'+sz+'" height="'+(STR+sz*.6)+'" fill="transparent"/></g>'}
-    return '<g class="hook'+(S.sel!==null&&!S.won?' tgt':'')+'" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+pt[0]+'" cy="'+(pt[1]+6)+'" r="16" fill="transparent"/><circle class="h" cx="'+pt[0]+'" cy="'+(pt[1]+6)+'" r="5.5"/></g>'};
+  const tgt=S.sel!==null&&!S.won;
+  const ORC=['#c0392b','#1e7a46','#d4a017','#2b6cb0','#b83280'];
+  const num=(pt,n)=>'<text x="'+pt[0]+'" y="'+(pt[1]+4)+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+(X?'#1b2a1f':'var(--sky)')+'" font-family="Inter">'+n+'</text>';
+  let h='';
+  if(X)SNOW.forEach((f,i)=>{const y=(f[1]+snowT*f[2])%410-5,x=f[0]+Math.sin(snowT*.08+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
+  const wire=X?'#d4a017':'var(--wire)';
+  h+='<line x1="'+PX+'" y1="0" x2="'+PX+'" y2="'+PY+'" stroke="'+wire+'" stroke-width="1.5"/>';
+  const a=g.tp(-3.5),b=g.tp(3.5);h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(X?'#2f6b3f':'var(--wire)')+'" stroke-width="16" stroke-linecap="round"/>';
+  if(X)h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#d4a017" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 11" opacity=".9"/>';
+  h+='<line x1="'+g.hookS[0]+'" y1="'+g.hookS[1]+'" x2="'+g.sp[0]+'" y2="'+g.sp[1]+'" stroke="'+wire+'" stroke-width="1.5"/>';
+  const c=g.spt(-2.5),d=g.spt(2.5);h+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+d[0]+'" y2="'+d[1]+'" stroke="'+(X?'#2f6b3f':'var(--wire)')+'" stroke-width="14" stroke-linecap="round"/>';
+  if(X)h+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+d[0]+'" y2="'+d[1]+'" stroke="#d4a017" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 11" opacity=".9"/>';
+  if(!X)h+='<circle cx="'+PX+'" cy="'+PY+'" r="3" fill="var(--acc)"/><circle cx="'+g.sp[0]+'" cy="'+g.sp[1]+'" r="3" fill="var(--acc)"/>';
+  TOP.forEach(x=>{if(X){const q=g.tp(x);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="7.5" fill="#fdf6e3"/>'}h+=num(g.tp(x),Math.abs(x))});
+  SUB.forEach(x=>{if(X){const q=g.spt(x);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="#fdf6e3"/>'}h+=num(g.spt(x),Math.abs(x))});
+  const hook=(bar,x,pt)=>{const k=occ[bar+x],hy=pt[1]+8;
+    if(k!==undefined){const w=L.w[k],sz=22+w*7,cy=hy+STR+sz*.5;
+      return '<g class="obj" data-o="'+k+'"><line x1="'+pt[0]+'" y1="'+hy+'" x2="'+pt[0]+'" y2="'+(cy-sz*.42)+'" stroke="'+wire+'" stroke-width="1.2"/><text x="'+pt[0]+'" y="'+(cy+sz*.35)+'" font-size="'+sz+'" text-anchor="middle" class="em">'+L.objs[k][0]+'</text>'+(S.peek?'<circle cx="'+(pt[0]+sz*.36)+'" cy="'+(cy+sz*.3)+'" r="9" fill="#fff" stroke="#17191c" stroke-width="1.2"/><text x="'+(pt[0]+sz*.36)+'" y="'+(cy+sz*.3+4.2)+'" font-size="12" font-weight="700" text-anchor="middle" fill="#c8553d" font-family="Fredoka,Inter,sans-serif">'+w+'</text>':'')+'<rect x="'+(pt[0]-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(STR+sz+4)+'" fill="transparent"/></g>'}
+    return '<g class="hook'+(tgt?' tgt':'')+'" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+pt[0]+'" cy="'+(hy+6)+'" r="18" fill="transparent"/><circle class="h" cx="'+pt[0]+'" cy="'+(hy+6)+'" r="5.5"/>'+(tgt?'<circle class="ring" cx="'+pt[0]+'" cy="'+(hy+6)+'" r="11"/>':'')+'</g>'};
   TOP.filter(x=>x!==L.subAt).forEach(x=>h+=hook('t',x,g.tp(x)));
   SUB.forEach(x=>h+=hook('s',x,g.spt(x)));
   const sx=S.won?Math.cos(spin):1;
@@ -157,29 +181,32 @@ function targets(){const t=torques(S.L,S.place);return{top:Math.max(-.42,Math.mi
 function loop(){cancelAnimationFrame(raf);const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const step=()=>{const tg=targets();
     for(const k of ['top','sub']){if(reduce){ang[k]=tg[k];continue}vel[k]+=(tg[k]-ang[k])*.035;vel[k]*=.9;ang[k]+=vel[k]}
-    if(S.won&&!reduce)spin+=.012;draw();raf=requestAnimationFrame(step)};step()}
+    if(S.won&&!reduce)spin+=.012;if(theme==='xmas'&&!reduce)snowT+=.025;draw();raf=requestAnimationFrame(step)};step()}
 function render(){
   const L=S.L,free=L.objs.map((o,k)=>k).filter(k=>!S.place[k]);
-  $('tray').innerHTML=free.length?free.map(k=>'<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="Object '+(k+1)+'"><span class="em" style="font-size:'+(sizeOf(L.w[k])*.85)+'px">'+L.objs[k][0]+'</span></button>').join(''):'<span class="hint" style="margin:0">Everything is hanging.</span>';
+  $('tray').innerHTML=free.length?free.map(k=>'<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="Object '+(k+1)+'"><span class="em" style="font-size:'+(20+L.w[k]*5)+'px;line-height:1">'+L.objs[k][0]+'</span>'+(S.peek?'<b class="wb">'+L.w[k]+'</b>':'')+'</button>').join(''):'<span class="hint" style="margin:0">Everything is hanging.</span>';
   const t=torques(L,S.place);
   $('hint').textContent=S.won?'Perfectly balanced.':S.sel!==null?'Now tap an empty hook.':free.length?'Tap an object, then a hook.':(t.top===0&&t.sub===0?'':'Everything is up, but it\'s not level yet. Move things around.');
   $('moves').textContent=S.moves;
-  $('lvl').innerHTML=S.place.some(Boolean)?('Top bar '+(Math.abs(t.top)<1e-9?'<b style="color:var(--ok)">level</b>':'tilting')+' · lower bar '+(Math.abs(t.sub)<1e-9?'<b style="color:var(--ok)">level</b>':'tilting')):'';
-  $('wts').classList.toggle('on',S.peek);$('wts').textContent=S.peek?'Weights shown':'Show weights';
-  $('win').innerHTML=S.won?'<div class="win"><h2>It balances!</h2><p>All five objects hung, both bars level, in '+S.moves+' moves'+(S.peek?' (with weights shown)':'')+'.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
-  let ch='';for(let i=0;i<=Math.max(13,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
+  const sd=sides(L,S.place),fmt=(nm,l,r)=>nm+': '+(S.peek?'left <b>'+l+'</b> · right <b>'+r+'</b> ':'')+(l===r?'<b style="color:var(--ok)">level ✓</b>':'tilting');
+  $('lvl').innerHTML=fmt('Top bar',sd.tl,sd.tr)+'<br>'+fmt('Lower bar',sd.sl,sd.sr);
+  $('wts').classList.toggle('on',S.hard);$('wts').textContent=S.hard?'Hard mode on 🙈':'Hard mode: hide weights';$('wts').disabled=S.won||S.moves>0;
+  $('win').innerHTML=S.won?'<div class="win"><h2>It balances!</h2><p>All five objects hung, both bars level, in '+S.moves+' moves'+(S.hard?' in hard mode 🙈':'')+'.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  let ch='';for(let i=0;i<=Math.max(13,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[sk(i)]&&store[sk(i)].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
 }
-const share=()=>'Hanging Mobile #'+(S.n+1)+' 🎐\nBalanced in '+S.moves+' moves'+(S.peek?' 🔍':'')+'\n'+S.L.objs.map(o=>o[0]).join('');
-function after(){const t=torques(S.L,S.place);if(S.place.every(Boolean)&&Math.abs(t.top)<1e-9&&Math.abs(t.sub)<1e-9){S.won=true;spin=0}store[S.n]={place:S.place,moves:S.moves,won:S.won,peek:S.peek};save();render()}
-$('svg').addEventListener('click',e=>{if(S.won)return;
+const share=()=>(theme==='xmas'?'Christmas Mobile #':'Hanging Mobile #')+(S.n+1)+(theme==='xmas'?' 🎄':' 🎐')+'\nBalanced in '+S.moves+' moves'+(S.hard?' · hard mode 🙈':'')+'\n'+S.L.objs.map(o=>o[0]).join('');
+function after(){const t=torques(S.L,S.place);if(S.place.every(Boolean)&&Math.abs(t.top)<1e-9&&Math.abs(t.sub)<1e-9){S.won=true;spin=0}store[sk(S.n)]={place:S.place,moves:S.moves,won:S.won,hard:S.hard};save();render()}
+$('svg').addEventListener('pointerdown',e=>{if(S.won)return;e.preventDefault();
   const o=e.target.closest('.obj');if(o){const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
   const h=e.target.closest('.hook');if(h&&S.sel!==null){S.place[S.sel]=[h.dataset.b,+h.dataset.x];S.sel=null;S.moves++;after()}});
 $('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
-$('wts').addEventListener('click',()=>{if(S.won)return;S.peek=!S.peek||S.peek;after()});
+$('wts').addEventListener('click',()=>{if(S.won||S.moves>0)return;S.hard=!S.hard;S.peek=!S.hard;after()});
 $('reset').addEventListener('click',()=>{if(S.won)return;S.place=S.L.objs.map(()=>null);S.sel=null;after()});
 $('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
-init(TODAY);
+function themeUI(){$('themeBtn').textContent='🎄 Christmas Tree edition →';$('themeBtn').classList.toggle('on',SEASON)}
+$('themeBtn').addEventListener('click',()=>{location.href='christmas-tree.html'});
+init(TODAY);themeUI();
 }
 </script>
 </body>
