@@ -1,118 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Tree picture: Fluent Emoji by Microsoft (https://github.com/microsoft/fluentui-emoji), MIT License, Copyright (c) Microsoft Corporation. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Puzzle Lab</title>
+<title>Christmas Tree — a daily balancing puzzle</title>
+<meta name="description" content="Balance the mobile, crack the mystery bauble, and light up the Christmas tree. A new puzzle every day.">
+<meta property="og:title" content="Christmas Tree — a daily balancing puzzle">
+<meta property="og:description" content="Balance the mobile, crack the mystery bauble, and light up the tree. A new puzzle every day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE friendly test lab
-   IDEA four game boxes on a shelf, each in its own colour
-   PICTURE four big coloured cards, each with a small drawing of its game
-   COLOUR white ground, ink, each card in its game's colour (yellow, tomato, teal)
-   TYPE Fredoka titles, Inter text
-   LAYOUT title, cards two by two on a laptop, stacked on a phone, short note on testing */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#151617,#f1f0ec);--muted:light-dark(#5b5e63,#a6a9ae);--edge:light-dark(#dedcd6,#36383c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+/* VOICE cosy, inviting, short   IDEA a festive front door that sends friends straight to today's puzzle */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#141012);--ink:light-dark(#2a1d17,#f4ece4);--muted:light-dark(#6e5f56,#b3a69d);--red:#b3261e;--gold:#d4a017;--panel:light-dark(#f6efe4,#1f1a1b);--edge:light-dark(#e3d6c4,#3d3436)}
+*{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
-.wrap{max-width:1040px;margin:0 auto;padding:clamp(24px,5vw,56px) 16px 48px}
-h1{margin:0;font-size:clamp(36px,7vw,52px);line-height:1.05}
-.lede{margin:8px 0 0;font-size:18px;color:var(--muted);max-width:60ch}
-.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
-@media(max-width:780px){.shelf{grid-template-columns:minmax(0,1fr)}}
-.box{display:grid;grid-template-rows:auto 1fr auto;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--edge);transition:transform .15s}
-.box:hover{transform:translateY(-3px)}
-.box:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.art{height:150px;display:grid;place-items:center}
-.art svg{height:110px;width:auto}
-.box .txt{padding:16px 18px 6px}
-.box h2{margin:0;font-size:26px}
-.box p{margin:6px 0 0;font-size:15px;color:var(--muted)}
-.go{padding:12px 18px 18px;font-weight:600}
-.y .art{background:#ffd23f}.o .art{background:#ff8a3d}.r .art{background:#d9442b}.t .art{background:#0e6b6e}.k .art{background:#d6336c}.m .art{background:#2b2d42}.e .art{background:#4a2a5e}.w .art{background:#b23a2e}.dr .art{background:#2ac1bc}.hm .art{background:#e9f1f7}.ms .art{background:#05070f}.rb .art{background:#f3ead8}.ct .art{background:#b3261e}
-.note{margin-top:28px;padding:16px 18px;border-radius:12px;border:1px solid var(--edge);font-size:15px;max-width:70ch}
-.note b{font-family:Fredoka,sans-serif;font-size:17px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+.top{background:var(--red);color:#fff;padding:34px 0 28px;text-align:center}
+.top img{width:120px;height:120px;display:block;margin:0 auto 6px}
+h1{font-family:Fredoka,Inter,sans-serif;font-weight:600;margin:0;font-size:clamp(36px,9vw,50px);line-height:1.05;letter-spacing:-.01em}
+.top p{margin:8px auto 0;font-size:17px;max-width:32ch;opacity:.95}
+.play{display:flex;justify-content:center;margin:26px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;background:var(--red);color:#fff;font:600 20px Fredoka,Inter,sans-serif;text-decoration:none;box-shadow:0 6px 16px rgba(179,38,30,.35)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.how{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--edge)}
+.how h2{font-family:Fredoka,Inter,sans-serif;font-weight:600;margin:0 0 6px;font-size:20px}
+.how ol{margin:0;padding-left:20px}.how li{margin:4px 0}
+.foot{margin:22px 0 40px;font-size:13px;color:var(--muted);text-align:center}.foot a{color:inherit}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <img src="data:image/webp;base64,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" alt="">
+  <h1>Christmas Tree</h1>
+  <p>A new balancing puzzle every day. Solve it and the tree lights up.</p>
+</div></header>
 <main class="wrap">
-  <h1>Puzzle Lab</h1>
-  <p class="lede">Thirteen rough daily games. No trivia, nothing to know in advance. Play each for a few days and see which one you actually want to come back to.</p>
-  <div class="shelf">
-    <a class="box y" href="secret-rule.html">
-      <div class="art"><svg viewBox="0 0 160 100" aria-hidden="true"><rect x="8" y="22" width="144" height="56" rx="10" fill="#fff" stroke="#141519" stroke-width="3"/><circle cx="38" cy="50" r="15" fill="#e63946" stroke="#141519" stroke-width="3"/><rect x="64" y="35" width="30" height="30" rx="3" fill="#2457d6" stroke="#141519" stroke-width="3"/><polygon points="122,33 139,66 105,66" fill="#f7c21a" stroke="#141519" stroke-width="3" stroke-linejoin="round"/><text x="140" y="20" font-family="Fredoka,sans-serif" font-size="22" fill="#141519">?</text></svg></div>
-      <div class="txt"><h2>Secret Rule</h2><p>Pick rows of shapes and find out which follow a hidden rule. Spot the pattern, pass the exam. Then set a rule to stump a friend.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box o" href="secret-things.html">
-      <div class="art"><svg viewBox="0 0 170 100" aria-hidden="true"><rect x="8" y="22" width="154" height="56" rx="10" fill="#fff" stroke="#141519" stroke-width="3"/><text x="47" y="62" text-anchor="middle" font-size="30">🍌</text><text x="86" y="62" text-anchor="middle" font-size="30">🐧</text><text x="125" y="62" text-anchor="middle" font-size="30">🚲</text><text x="156" y="20" font-family="Fredoka,sans-serif" font-size="22" fill="#141519">?</text></svg></div>
-      <div class="txt"><h2>Secret Rule: Things</h2><p>The same game with everyday things instead of shapes: "contains something yellow", "everything is alive"…</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box r" href="dinner-party.html">
-      <div class="art"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="80" cy="55" r="34" fill="#b9874f" stroke="#1b1a19" stroke-width="3"/><g stroke="#1b1a19" stroke-width="2.5"><circle cx="80" cy="12" r="11" fill="#7a5af5"/><circle cx="122" cy="34" r="11" fill="#2f80ed"/><circle cx="122" cy="78" r="11" fill="#f2994a"/><circle cx="80" cy="99" r="11" fill="#27ae60"/><circle cx="38" cy="78" r="11" fill="#eb5757"/><circle cx="38" cy="34" r="11" fill="#9b51e0"/></g></svg></div>
-      <div class="txt"><h2>Dinner Party</h2><p>Seat six fussy guests around the table so every house rule is met and nobody storms off.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box t" href="one-liar.html">
-      <div class="art"><svg viewBox="0 0 170 100" aria-hidden="true"><g stroke="#151a1c" stroke-width="2.5"><circle cx="30" cy="62" r="20" fill="#f2994a"/><circle cx="85" cy="62" r="20" fill="#f2545b"/><circle cx="140" cy="62" r="20" fill="#2f80ed"/></g><rect x="60" y="8" width="50" height="24" rx="8" fill="#fff" stroke="#151a1c" stroke-width="2.5"/><text x="85" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" fill="#151a1c">not me!</text></svg></div>
-      <div class="txt"><h2>One Liar</h2><p>Three quick cases a day. Everyone gives a statement, exactly one suspect is lying. Catch them.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box k" href="know-me.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><g font-family="Fredoka,sans-serif" font-size="16" fill="#18161a"><rect x="30" y="10" width="110" height="18" rx="6" fill="#fff"/><text x="38" y="24">1</text><rect x="30" y="32" width="110" height="18" rx="6" fill="#fff"/><text x="38" y="46">2</text><rect x="30" y="54" width="110" height="18" rx="6" fill="#fff"/><text x="38" y="68">3</text><rect x="30" y="76" width="110" height="18" rx="6" fill="#fff" opacity=".6"/><text x="38" y="90">4</text></g><text x="150" y="40" font-family="Fredoka,sans-serif" font-size="26" fill="#fff">?</text></svg></div>
-      <div class="txt"><h2>Know Me</h2><p>Rank five things by your own taste, send the link, and see if a friend can guess your order. No right answers.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box m" href="pass-the-tune.html">
-      <div class="art"><svg viewBox="0 0 120 110" aria-hidden="true"><rect x="12" y="6" width="44" height="44" rx="10" fill="#12b5a5"/><rect x="64" y="6" width="44" height="44" rx="10" fill="#ff6b5b"/><rect x="12" y="58" width="44" height="44" rx="10" fill="#ffc23d"/><rect x="64" y="58" width="44" height="44" rx="10" fill="#7b61ff" stroke="#fff" stroke-width="4"/></svg></div>
-      <div class="txt"><h2>Pass the Tune</h2><p>A memory game for two: repeat the tune, add one note, send it back. Plus a solo Daily Echo.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box e" href="earworm.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><rect x="10" y="30" width="150" height="7" rx="3" fill="#c99c6b"/><rect x="10" y="74" width="150" height="7" rx="3" fill="#c99c6b"/><g><rect x="16" y="14" width="15" height="82" rx="5" fill="#e5484d"/><rect x="34" y="17" width="15" height="76" rx="5" fill="#f28a2e"/><rect x="52" y="20" width="15" height="70" rx="5" fill="#f5c524"/><rect x="70" y="23" width="15" height="64" rx="5" fill="#46b450"/><rect x="88" y="26" width="15" height="58" rx="5" fill="#12a9a0"/><rect x="106" y="29" width="15" height="52" rx="5" fill="#3b82f6"/><rect x="124" y="32" width="15" height="46" rx="5" fill="#7c5cf0"/><rect x="142" y="35" width="15" height="40" rx="5" fill="#e85aa8"/></g></svg></div>
-      <div class="txt"><h2>Earworm</h2><p>A famous public-domain tune grows note by note on a xylophone. Repeat it, and name the song as early as you can.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box w" href="who-goes-where.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><rect x="14" y="14" width="64" height="38" rx="6" fill="#efe2cc"/><rect x="24" y="27" width="44" height="12" rx="2" fill="#8b5a3c"/><rect x="92" y="10" width="64" height="46" rx="4" fill="#c8755a"/><polygon points="88,12 124,2 160,12" fill="#7a3b26"/><rect x="14" y="62" width="64" height="38" rx="6" fill="#a6cf7f"/><text x="46" y="88" text-anchor="middle" font-size="18">🍅</text><rect x="92" y="62" width="64" height="38" rx="6" fill="#e9dcb8"/><text x="124" y="88" text-anchor="middle" font-size="18">🦁</text></svg></div>
-      <div class="txt"><h2>Who Goes Where</h2><p>Dinner Party's big sibling: seat a 회식 dinner, fill an apartment block, plant a garden, plan a zoo.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box dr" href="delivery-rider.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><rect x="0" y="86" width="170" height="24" fill="#2b2b33"/><circle cx="52" cy="84" r="12" fill="#111"/><circle cx="118" cy="84" r="12" fill="#111"/><rect x="40" y="58" width="92" height="20" rx="9" fill="#fff"/><rect x="38" y="36" width="34" height="22" rx="3" fill="#06302f"/><rect x="40" y="24" width="30" height="12" rx="3" fill="#f4a261"/><rect x="44" y="14" width="22" height="10" rx="3" fill="#e76f51"/><rect x="47" y="5" width="18" height="9" rx="3" fill="#e9c46a" transform="rotate(8 56 9)"/></svg></div>
-      <div class="txt"><h2>배달 Rider</h2><p>Ride a Seoul delivery scooter and lean to keep a wobbling tower of orders from sliding off.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box ct" href="christmas-tree.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><rect x="20" y="6" width="130" height="98" fill="#1a2a52" stroke="#7a5232" stroke-width="6"/><line x1="85" y1="6" x2="85" y2="104" stroke="#7a5232" stroke-width="4"/><polygon points="85,18 52,90 118,90" fill="#1f5a35"/><circle cx="70" cy="70" r="3" fill="#ff5a5a"/><circle cx="96" cy="60" r="3" fill="#ffd23f"/><circle cx="84" cy="80" r="3" fill="#5ab0ff"/><circle cx="104" cy="82" r="3" fill="#7dff8a"/><polygon points="85,10 88,18 96,18 90,23 92,31 85,26 78,31 80,23 74,18 82,18" fill="#ffd23f"/><path d="M24 104 Q40 94 60 102 L60 104Z M110 104 Q130 94 146 100 L146 104Z" fill="#fff"/></svg></div>
-      <div class="txt"><h2>Christmas Tree 🎄</h2><p>Seasonal Hanging Mobile: balance three fir branches in a frosty window until they turn into a lit Christmas tree.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box hm" href="hanging-mobile.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><line x1="85" y1="0" x2="85" y2="22" stroke="#22252a" stroke-width="1.5"/><line x1="30" y1="22" x2="140" y2="22" stroke="#22252a" stroke-width="3" stroke-linecap="round"/><line x1="36" y1="22" x2="36" y2="52" stroke="#22252a"/><circle cx="36" cy="60" r="9" fill="#f5c524"/><line x1="128" y1="22" x2="128" y2="44" stroke="#22252a"/><line x1="104" y1="44" x2="152" y2="44" stroke="#22252a" stroke-width="2.5" stroke-linecap="round"/><line x1="108" y1="44" x2="108" y2="70" stroke="#22252a"/><rect x="101" y="70" width="14" height="14" rx="3" fill="#3b82f6"/><line x1="148" y1="44" x2="148" y2="66" stroke="#22252a"/><polygon points="148,66 157,82 139,82" fill="#c8553d"/></svg></div>
-      <div class="txt"><h2>Hanging Mobile</h2><p>Hang five objects with hidden weights so every bar of the mobile balances. Calm and satisfying.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box ms" href="moonshot.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><circle cx="20" cy="20" r="1.2" fill="#fff"/><circle cx="150" cy="15" r="1" fill="#fff"/><circle cx="100" cy="95" r="1.2" fill="#fff"/><circle cx="80" cy="60" r="20" fill="#ff8a5c"/><circle cx="145" cy="35" r="8" fill="#d9dbe6"/><path d="M15 80 Q60 10 110 45 T142 38" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-dasharray="4 3"/></svg></div>
-      <div class="txt"><h2>Moonshot</h2><p>Slingshot a probe past planets whose gravity bends its path, and land on the moon in three shots.</p></div>
-      <div class="go">Play →</div>
-    </a>
-    <a class="box rb" href="ring-the-bell.html">
-      <div class="art"><svg viewBox="0 0 170 110" aria-hidden="true"><line x1="30" y1="40" x2="90" y2="60" stroke="#0f8b8d" stroke-width="5" stroke-linecap="round"/><line x1="100" y1="90" x2="130" y2="80" stroke="#ef6351" stroke-width="5" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="40" cy="20" r="7" fill="#3a3f48" stroke="#fff" stroke-width="1.5"/><path d="M135 40 Q135 20 148 18 Q161 20 161 40 Z" fill="#d4a017"/><rect x="133" y="39" width="30" height="4" rx="2" fill="#8a6a10"/></svg></div>
-      <div class="txt"><h2>Ring the Bell</h2><p>Place ramps, springs and fans on a pegboard, drop the marble, and ring the bell.</p></div>
-      <div class="go">Play →</div>
-    </a>
-  </div>
-  <p class="note"><b>Test build.</b> Each game remembers your progress in this browser, and every game has a list of all its puzzles at the bottom so you can try more than today's.</p>
+  <div class="play"><a class="btn" href="christmas-tree.html">Play today's puzzle →</a></div>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Hang the ornaments on a mobile of fir branches until every branch is level.</li>
+      <li>One silver ❔ bauble has a secret weight. Work it out from which way the branches tip.</li>
+      <li>Balance everything and the mobile turns into a lit Christmas tree. Share your result and challenge your friends.</li>
+    </ol>
+  </section>
+  <p class="foot">Everyone gets the same puzzle each day. Ornament art: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> by Microsoft.</p>
 </main>
 </body>
 </html>
