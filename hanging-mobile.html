@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanging Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, crafty, a quiet satisfying click when it balances
+   IDEA a Calder-style hanging mobile above a nursery cot: wire bars, thread, little objects
+   PICTURE the mobile itself, swinging live as you hang things on it
+   COLOUR soft sky ground, ink-black wire, one warm accent (terracotta) for hooks and the band
+   TYPE Fredoka titles, Inter text
+   LAYOUT one column to 560px: band, mobile (the picture), tray of objects, status and share */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#eef0f2);--muted:light-dark(#5c6067,#a6abb2);--sky:light-dark(#e9f1f7,#1a2027);--wire:light-dark(#22252a,#dfe3e8);--acc:light-dark(#c8553d,#e07258);--panel:light-dark(#f5f6f7,#1c1f23);--edge:light-dark(#dbdee2,#363a40);--ok:light-dark(#1f8a4c,#43b673)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--acc);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}
+.top a{color:#fff;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+.stage{margin-top:16px;border-radius:16px;background:var(--sky);overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.hook{cursor:pointer}
+.hook circle.h{fill:var(--bg);stroke:var(--acc);stroke-width:2.5}
+.hook.tgt circle.h{fill:var(--acc)}
+.obj{cursor:pointer}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Hanging Mobile</h1><p>Hang every object so the whole mobile balances.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+<main class="wrap">
+  <div class="stage"><svg id="svg" viewBox="0 0 400 400" role="img" aria-label="The mobile"></svg></div>
+
+<style>
+.tray{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;min-height:72px;padding:10px;border-radius:12px;background:var(--panel);align-items:center}
+.ob{width:64px;height:64px;border-radius:12px;border:1.5px solid var(--edge);background:var(--bg);display:grid;place-items:center;padding:0}
+.ob.sel{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0;min-height:21px}
+.stat{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--muted);align-items:center}
+.stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.win{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--acc)}
+.win h2{margin:0;font-size:24px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:20px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+</style>
+  <div class="tray" id="tray"></div>
+  <p class="hint" id="hint"></p>
+  <div class="stat"><span>Moves <b id="moves">0</b></span><span id="lvl"></span></div>
+  <div class="ctrl"><button class="btn" id="wts" type="button">Show weights</button><button class="btn" id="reset" type="button">Take everything down</button></div>
+  <div id="win"></div>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>Tap an object, then tap an empty hook to hang it. Tap a hanging object to take it back down.</li>
+    <li>Bigger objects are heavier. Things farther from a bar's middle pull harder, just like a see-saw.</li>
+    <li>The lower bar hangs from the top bar, so its whole weight pulls on that hook.</li>
+    <li>Hang everything with every bar level to finish. "Show weights" helps, but it's noted in your result.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
+</main>
+<script>
+{
+/*SIM*/
+const OBJ=[['🪶',1],['🍃',1],['🦋',1],['⭐',2],['🐟',2],['🍐',2],['🌙',3],['🐚',3],['🔔',3],['⚓',4],['🪨',4],['🍉',4]];
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const TOP=[-3,-2,-1,1,2,3],SUB=[-2,-1,1,2];
+function solve(L){
+  const slots=[...TOP.filter(x=>x!==L.subAt).map(x=>['t',x]),...SUB.map(x=>['s',x])];
+  let count=0,first=null;const n=L.w.length,used=Array(slots.length).fill(false),pick=[];
+  (function rec(i){
+    if(i===n){let st=0,sw=0,tt=0;pick.forEach((si,k)=>{const [b,x]=slots[si];if(b==='s'){st+=L.w[k]*x;sw+=L.w[k]}else tt+=L.w[k]*x});
+      if(st===0&&tt+sw*L.subAt===0){count++;if(!first)first=pick.slice()}return}
+    for(let s=0;s<slots.length;s++){if(used[s])continue;used[s]=true;pick.push(s);rec(i+1);pick.pop();used[s]=false}
+  })(0);
+  return{count,first,slots};
+}
+function makeLevel(n){
+  for(let a=0;a<200;a++){
+    const r=rng(n*9157+a*31+5),pool=OBJ.map((o,i)=>i);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const objs=pool.slice(0,5).map(i=>OBJ[i]),subAt=[-3,-2,2,3][Math.floor(r()*4)];
+    const L={objs,w:objs.map(o=>o[1]),subAt};const s=solve(L);
+    if(s.count>0&&s.count<=60)return Object.assign(L,{solutions:s.count});
+  }
+  return null;
+}
+function torques(L,place){// place: obj index -> ['t',x] | ['s',x] | null
+  let st=0,sw=0,tt=0;place.forEach((p,k)=>{if(!p)return;if(p[0]==='s'){st+=L.w[k]*p[1];sw+=L.w[k]}else tt+=L.w[k]*p[1]});
+  return{sub:st,top:tt+sw*L.subAt,subW:sw};
+}
+/*ENDSIM*/
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,11),DAY=864e5,KEY='hm-v1';
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const TODAY=todayN();let S,ang={top:0,sub:0},vel={top:0,sub:0},raf=null,spin=0;
+function init(n){
+  const L=makeLevel(n);
+  S={n,L,place:L.objs.map(()=>null),sel:null,moves:0,won:false,peek:false};
+  const r=store[n];if(r){S.place=r.place;S.moves=r.moves;S.won=r.won;S.peek=r.peek}
+  ang={top:0,sub:0};vel={top:0,sub:0};
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);
+  $('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  render();loop();
+}
+const SP=30,SSP=26,PX=200,PY=62,SUBL=86,STR=44;
+const sizeOf=w=>20+w*7;
+function geom(){
+  const ct=Math.cos(ang.top),sn=Math.sin(ang.top);
+  const tp=x=>[PX+x*SP*ct,PY+x*SP*sn];
+  const hookS=tp(S.L.subAt),sp=[hookS[0],hookS[1]+SUBL];
+  const cs=Math.cos(ang.sub),ss=Math.sin(ang.sub);
+  const spt=x=>[sp[0]+x*SSP*cs,sp[1]+x*SSP*ss];
+  return{tp,sp,spt,hookS};
+}
+function draw(){
+  const g=geom(),L=S.L,t=torques(L,S.place);
+  const occ={};S.place.forEach((p,k)=>{if(p)occ[p[0]+p[1]]=k});
+  let h='<line x1="'+PX+'" y1="0" x2="'+PX+'" y2="'+PY+'" stroke="var(--wire)" stroke-width="1.5"/>';
+  const a=g.tp(-3.4),b=g.tp(3.4);h+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--wire)" stroke-width="4" stroke-linecap="round"/>';
+  h+='<line x1="'+g.hookS[0]+'" y1="'+g.hookS[1]+'" x2="'+g.sp[0]+'" y2="'+g.sp[1]+'" stroke="var(--wire)" stroke-width="1.5"/>';
+  const c=g.spt(-2.4),d=g.spt(2.4);h+='<line x1="'+c[0]+'" y1="'+c[1]+'" x2="'+d[0]+'" y2="'+d[1]+'" stroke="var(--wire)" stroke-width="3.5" stroke-linecap="round"/>';
+  h+='<circle cx="'+PX+'" cy="'+PY+'" r="4" fill="var(--wire)"/><circle cx="'+g.sp[0]+'" cy="'+g.sp[1]+'" r="3.5" fill="var(--wire)"/>';
+  const hook=(bar,x,pt)=>{const k=occ[bar+x];
+    if(k!==undefined){const w=L.w[k],sz=sizeOf(w),y=pt[1]+STR;
+      return '<g class="obj" data-o="'+k+'"><line x1="'+pt[0]+'" y1="'+pt[1]+'" x2="'+pt[0]+'" y2="'+(y-sz*.42)+'" stroke="var(--wire)" stroke-width="1.2"/><text x="'+pt[0]+'" y="'+(y+sz*.35)+'" font-size="'+sz+'" text-anchor="middle" class="em">'+L.objs[k][0]+'</text>'+(S.peek?'<text x="'+(pt[0]+sz*.45)+'" y="'+(y-sz*.3)+'" font-size="11" font-weight="700" fill="var(--acc)" font-family="Inter">'+w+'</text>':'')+'<rect x="'+(pt[0]-sz/2)+'" y="'+(pt[1])+'" width="'+sz+'" height="'+(STR+sz*.6)+'" fill="transparent"/></g>'}
+    return '<g class="hook'+(S.sel!==null&&!S.won?' tgt':'')+'" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+pt[0]+'" cy="'+(pt[1]+6)+'" r="16" fill="transparent"/><circle class="h" cx="'+pt[0]+'" cy="'+(pt[1]+6)+'" r="5.5"/></g>'};
+  TOP.filter(x=>x!==L.subAt).forEach(x=>h+=hook('t',x,g.tp(x)));
+  SUB.forEach(x=>h+=hook('s',x,g.spt(x)));
+  const sx=S.won?Math.cos(spin):1;
+  $('svg').innerHTML='<g transform="translate('+PX+' 0) scale('+sx.toFixed(3)+' 1) translate('+(-PX)+' 0)">'+h+'</g>';
+}
+function targets(){const t=torques(S.L,S.place);return{top:Math.max(-.42,Math.min(.42,t.top*.045)),sub:Math.max(-.5,Math.min(.5,t.sub*.07))}}
+function loop(){cancelAnimationFrame(raf);const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const step=()=>{const tg=targets();
+    for(const k of ['top','sub']){if(reduce){ang[k]=tg[k];continue}vel[k]+=(tg[k]-ang[k])*.035;vel[k]*=.9;ang[k]+=vel[k]}
+    if(S.won&&!reduce)spin+=.012;draw();raf=requestAnimationFrame(step)};step()}
+function render(){
+  const L=S.L,free=L.objs.map((o,k)=>k).filter(k=>!S.place[k]);
+  $('tray').innerHTML=free.length?free.map(k=>'<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="Object '+(k+1)+'"><span class="em" style="font-size:'+(sizeOf(L.w[k])*.85)+'px">'+L.objs[k][0]+'</span></button>').join(''):'<span class="hint" style="margin:0">Everything is hanging.</span>';
+  const t=torques(L,S.place);
+  $('hint').textContent=S.won?'Perfectly balanced.':S.sel!==null?'Now tap an empty hook.':free.length?'Tap an object, then a hook.':(t.top===0&&t.sub===0?'':'Everything is up, but it\'s not level yet. Move things around.');
+  $('moves').textContent=S.moves;
+  $('lvl').innerHTML=S.place.some(Boolean)?('Top bar '+(Math.abs(t.top)<1e-9?'<b style="color:var(--ok)">level</b>':'tilting')+' · lower bar '+(Math.abs(t.sub)<1e-9?'<b style="color:var(--ok)">level</b>':'tilting')):'';
+  $('wts').classList.toggle('on',S.peek);$('wts').textContent=S.peek?'Weights shown':'Show weights';
+  $('win').innerHTML=S.won?'<div class="win"><h2>It balances!</h2><p>All five objects hung, both bars level, in '+S.moves+' moves'+(S.peek?' (with weights shown)':'')+'.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  let ch='';for(let i=0;i<=Math.max(13,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
+}
+const share=()=>'Hanging Mobile #'+(S.n+1)+' 🎐\nBalanced in '+S.moves+' moves'+(S.peek?' 🔍':'')+'\n'+S.L.objs.map(o=>o[0]).join('');
+function after(){const t=torques(S.L,S.place);if(S.place.every(Boolean)&&Math.abs(t.top)<1e-9&&Math.abs(t.sub)<1e-9){S.won=true;spin=0}store[S.n]={place:S.place,moves:S.moves,won:S.won,peek:S.peek};save();render()}
+$('svg').addEventListener('click',e=>{if(S.won)return;
+  const o=e.target.closest('.obj');if(o){const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
+  const h=e.target.closest('.hook');if(h&&S.sel!==null){S.place[S.sel]=[h.dataset.b,+h.dataset.x];S.sel=null;S.moves++;after()}});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
+$('wts').addEventListener('click',()=>{if(S.won)return;S.peek=!S.peek||S.peek;after()});
+$('reset').addEventListener('click',()=>{if(S.won)return;S.place=S.L.objs.map(()=>null);S.sel=null;after()});
+$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>

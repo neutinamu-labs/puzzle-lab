@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet wonder, a little dare
+   IDEA a mission-control plot of a tiny star system, with your probe's path drawn in glowing ink
+   PICTURE the system itself: planets bending the path, a small moon with a flag to land on
+   COLOUR deep space ground in both themes (one night palette), planets in warm flat colours, the path in pale gold
+   TYPE Fredoka titles and counters, Inter text
+   LAYOUT one column to 640px: band, space canvas (the picture), shot pips and controls, result */
+:root{color-scheme:dark;--bg:#0d1020;--ink:#eef0f7;--muted:#a3a8c3;--panel:#161a30;--edge:#2b3152;--acc:#ffcf5c;--ok:#5ee08f;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{border-bottom:1px solid var(--edge)}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 14px}
+.top h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1;color:var(--acc)}
+.top p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.top a{color:var(--muted);font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2;color:var(--muted)}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px;color:var(--ink)}
+.space{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--edge);aspect-ratio:4/3;background:#05070f}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.banner{position:absolute;left:0;right:0;top:10px;text-align:center;font-family:Fredoka,sans-serif;font-size:20px;pointer-events:none;text-shadow:0 2px 8px #000}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Moonshot</h1><p>Drag back and let go. Bend your path around the planets and land on the moon.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+<main class="wrap">
+  <div class="space"><canvas id="cv" aria-label="Star system. Drag backwards from anywhere to aim, release to launch."></canvas><div class="banner" id="banner"></div></div>
+
+<style>
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.pips{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.pip{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc)}
+.pip.u{background:var(--edge);border-color:var(--edge)}
+.pip.w{background:var(--ok);border-color:var(--ok)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a1300}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.win{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:4px solid var(--acc)}
+.win h2{margin:0;font-size:24px}.win p{margin:6px 0 0}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.how{margin-top:18px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--panel);font-weight:600}.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+</style>
+  <div class="row"><div class="pips" id="pips"></div><div class="ctrl"><button class="btn" id="rand" type="button">Random system</button></div></div>
+  <p class="hint" id="hint">Drag backwards from anywhere on the map, like a slingshot. The dotted line shows the first part of your path.</p>
+  <div id="win"></div>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>Your probe launches from the pad on the left. Drag backwards anywhere on the map to aim; the farther you drag, the faster it goes.</li>
+    <li>Planets pull the probe toward them. Too close and you crash; just right and they swing you round.</li>
+    <li>Touch the moon with the flag to land. You get 3 shots a day, and earlier paths stay drawn as faint trails.</li>
+    <li>After landing, send a friend the same system and see if they can do it in fewer shots.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
+</main>
+<script>
+{
+/*SIM*/
+const W=400,H=300,DT=1/120,TMAX=14,PR=3,LX=34,LY=150,G=2600;
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function makeSystem(seed){
+  const r=rng(seed);const np=2+Math.floor(r()*2);const planets=[];let tries=0;
+  while(planets.length<np&&tries<400){tries++;const pr=12+r()*20,px=110+r()*200,py=40+r()*220;
+    if(planets.every(p=>Math.hypot(p.x-px,p.y-py)>p.r+pr+34)&&Math.hypot(px-LX,py-LY)>pr+60)planets.push({x:px,y:py,r:pr,m:pr*pr})}
+  let moon=null;for(let k=0;k<200&&!moon;k++){const mx=315+r()*65,my=30+r()*240;if(planets.every(p=>Math.hypot(p.x-mx,p.y-my)>p.r+30))moon={x:mx,y:my,r:9}}
+  return{planets,moon,cols:planets.map(()=>Math.floor(r()*5))};
+}
+function step(sys,s){
+  let ax=0,ay=0;for(const p of sys.planets){const dx=p.x-s.x,dy=p.y-s.y,d2=dx*dx+dy*dy,d=Math.sqrt(d2);const a=G*p.m/400/d2;ax+=a*dx/d;ay+=a*dy/d}
+  s.vx+=ax*DT;s.vy+=ay*DT;s.x+=s.vx*DT;s.y+=s.vy*DT;s.t+=DT;
+  for(const p of sys.planets)if(Math.hypot(p.x-s.x,p.y-s.y)<p.r+PR)return'crash';
+  if(Math.hypot(sys.moon.x-s.x,sys.moon.y-s.y)<sys.moon.r+PR)return'land';
+  if(s.x<-60||s.x>W+60||s.y<-60||s.y>H+60)return'lost';
+  if(s.t>TMAX)return'lost';return null;
+}
+function shoot(sys,vx,vy,keep){const s={x:LX,y:LY,vx,vy,t:0},path=[];let res=null;while(!res){res=step(sys,s);if(keep&&Math.round(s.t/DT)%2===0)path.push([s.x,s.y])}return{res,path,end:[s.x,s.y]}}
+function hitRate(sys){let hit=0,n=0;for(let a=-80;a<=80;a+=2)for(let v=60;v<=260;v+=10){n++;const r=a*Math.PI/180;if(shoot(sys,v*Math.cos(r),v*Math.sin(r)).res==='land')hit++}return hit/n}
+function goodSystem(base){for(let k=0;k<40;k++){const seed=base*37+k;const sys=makeSystem(seed);if(!sys.moon||sys.planets.length<2)continue;const hr=hitRate(sys);if(hr>=.004&&hr<=.05)return Object.assign(sys,{seed,hr})}return Object.assign(makeSystem(base),{seed:base,hr:-1})}
+/*ENDSIM*/
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,11),DAY=864e5,KEY='ms-v1',SHOTS=3,MAXV=270,PULL=1.6;
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const PC=[['#ff8a5c','#b4432a'],['#7cc6ff','#2b6ca3'],['#c79cff','#6a3fb0'],['#9be37a','#3f8a2a'],['#ffd166','#b08415']];
+const cv=$('cv'),ctx=cv.getContext('2d');const TODAY=todayN();
+let S,stars=[],anim=null,drag=null;
+function init(opts){
+  cancelAnimationFrame(anim);
+  const daily=opts.day!=null,base=daily?1000+opts.day:opts.seed;
+  const sys=goodSystem(base);
+  S={daily,day:opts.day,base,sys,shots:[],won:false,flying:null};
+  const key=daily?'d'+opts.day:'s'+base;S.key=key;
+  const r=store[key];if(r){S.shots=r.shots.map(v=>Object.assign({v},shoot(sys,v[0],v[1],true)));S.won=S.shots.some(s=>s.res==='land')}
+  const rr=rng(base*3+1);stars=Array.from({length:90},()=>[rr()*W,rr()*H,rr()*1.3+.3,rr()]);
+  if(daily){const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+opts.day);$('dayNum').textContent='#'+(opts.day+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+  else{$('dayNum').textContent='Custom';$('dayDate').textContent='system '+base}
+  $('banner').textContent='';ui();draw();
+}
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+function draw(){
+  if(!S)return;const k=cv.width/W;ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.fillStyle='rgba(255,255,255,'+(.25+s[3]*.6)+')';ctx.beginPath();ctx.arc(s[0],s[1],s[2]*.6,0,7);ctx.fill()}
+  const sys=S.sys;
+  sys.planets.forEach((p,i)=>{const c=PC[sys.cols[i]];ctx.fillStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.4,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(p.x-p.r*.4,p.y-p.r*.4,p.r*.1,p.x,p.y,p.r);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});
+  const m=sys.moon;ctx.fillStyle='#d9dbe6';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,7);ctx.fill();ctx.fillStyle='#b6b9c9';ctx.beginPath();ctx.arc(m.x+2.5,m.y+2,2.2,0,7);ctx.fill();
+  ctx.strokeStyle='#eef0f7';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(m.x,m.y-m.r);ctx.lineTo(m.x,m.y-m.r-13);ctx.stroke();ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.moveTo(m.x,m.y-m.r-13);ctx.lineTo(m.x+9,m.y-m.r-10);ctx.lineTo(m.x,m.y-m.r-7);ctx.fill();
+  S.shots.forEach((s,i)=>{const last=i===S.shots.length-1&&!S.flying;ctx.strokeStyle=s.res==='land'?'rgba(94,224,143,.9)':last?'rgba(255,207,92,.75)':'rgba(255,207,92,.25)';ctx.lineWidth=last||s.res==='land'?1.8:1.2;ctx.beginPath();s.path.forEach((q,j)=>j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();
+    if(s.res==='crash'){ctx.fillStyle='rgba(255,107,107,.8)';ctx.beginPath();ctx.arc(s.end[0],s.end[1],3,0,7);ctx.fill()}});
+  if(S.flying){const f=S.flying,n=Math.min(f.path.length,f.i);ctx.strokeStyle='rgba(255,207,92,.95)';ctx.lineWidth=1.8;ctx.beginPath();for(let j=0;j<n;j++){const q=f.path[j];j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
+    const q=f.path[Math.max(0,n-1)]||[LX,LY];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],2.6,0,7);ctx.fill()}
+  ctx.fillStyle='#ffcf5c';ctx.fillRect(LX-9,LY+6,18,3);ctx.beginPath();ctx.arc(LX,LY,4,0,7);ctx.fill();
+  if(drag&&drag.v){const v=drag.v,sim={x:LX,y:LY,vx:v[0],vy:v[1],t:0};ctx.fillStyle='rgba(255,255,255,.8)';for(let j=0;j<110;j++){if(step(S.sys,sim))break;if(j%6===0){ctx.beginPath();ctx.arc(sim.x,sim.y,1.2,0,7);ctx.fill()}}
+    ctx.strokeStyle='rgba(255,207,92,.5)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(drag.a[0],drag.a[1]);ctx.lineTo(drag.b[0],drag.b[1]);ctx.stroke();ctx.setLineDash([])}
+}
+function velFrom(a,b){let vx=(a[0]-b[0])*PULL,vy=(a[1]-b[1])*PULL;const sp=Math.hypot(vx,vy);if(sp>MAXV){vx*=MAXV/sp;vy*=MAXV/sp}return[Math.round(vx*10)/10,Math.round(vy*10)/10]}
+cv.addEventListener('pointerdown',e=>{if(S.won||S.flying||S.shots.length>=SHOTS)return;cv.setPointerCapture(e.pointerId);const p=toWorld(e);drag={a:p,b:p,v:null}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.b=toWorld(e);drag.v=Math.hypot(drag.b[0]-drag.a[0],drag.b[1]-drag.a[1])>6?velFrom(drag.a,drag.b):null;draw()});
+cv.addEventListener('pointerup',()=>{if(!drag)return;const v=drag.v;drag=null;if(!v){draw();return}launch(v)});
+cv.addEventListener('pointercancel',()=>{drag=null;draw()});
+function launch(v){
+  const res=shoot(S.sys,v[0],v[1],true);S.flying=Object.assign({v,i:0},res);ui();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tick=()=>{S.flying.i+=reduce?1e9:5;draw();if(S.flying.i<S.flying.path.length){anim=requestAnimationFrame(tick)}else{const f=S.flying;S.flying=null;S.shots.push(f);if(f.res==='land')S.won=true;
+    store[S.key]={shots:S.shots.map(s=>s.v)};save();$('banner').textContent=f.res==='land'?'Touchdown! 🌙':f.res==='crash'?'Crashed into a planet':'Lost in space';ui();draw()}};
+  tick();
+}
+function share(){const n=S.shots.length,won=S.won;return 'Moonshot '+(S.daily?'#'+(S.day+1):'(custom system)')+' 🚀\n'+S.shots.map(s=>s.res==='land'?'🌙':s.res==='crash'?'💥':'🌀').join('')+(won?'\nLanded on shot '+n:'\nNo landing today')}
+function friendLink(){return location.href.split('#')[0]+'#s'+S.base}
+function ui(){
+  $('pips').innerHTML='Shots '+Array.from({length:SHOTS},(_,i)=>{const s=S.shots[i];return '<span class="pip'+(s?(s.res==='land'?' w':' u'):'')+'"></span>'}).join('');
+  const done=S.won||S.shots.length>=SHOTS;
+  $('hint').textContent=S.flying?'…':done?'':'Drag backwards from anywhere on the map, like a slingshot. The dotted line shows the first part of your path.';
+  if(done&&!S.flying)$('win').innerHTML='<div class="win"><h2>'+(S.won?'Landed in '+S.shots.length+' shot'+(S.shots.length>1?'s':'')+'!':'Out of fuel')+'</h2><p>'+(S.won?'Send a friend this exact system and see if they can match it.':'Even NASA misses sometimes. Try a random system, or come back tomorrow.')+'</p><div class="ctrl" style="margin-top:10px"><button class="btn main" id="cp" type="button">Copy result</button><button class="btn" id="cl" type="button">Copy challenge link</button></div><pre>'+share()+'</pre></div>';
+  else $('win').innerHTML='';
+  let ch='';for(let i=0;i<=Math.max(13,TODAY);i++){const r=store['d'+i];ch+='<button type="button" class="chip'+(S.daily&&i===S.day?' on':'')+'" data-n="'+i+'">#'+(i+1)+(r&&r.shots.length?' ·':'')+'</button>'}$('chips').innerHTML=ch;
+}
+const copy=(t,b)=>{try{navigator.clipboard.writeText(t).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}};
+$('win').addEventListener('click',e=>{if(e.target.closest('#cp'))copy(share(),$('cp'));if(e.target.closest('#cl'))copy('Can you land on my moon? 🌙🚀 '+friendLink(),$('cl'))});
+$('rand').addEventListener('click',()=>{const seed=1e5+Math.floor(Math.random()*9e5);history.replaceState(null,'',location.href.split('#')[0]+'#s'+seed);init({seed})});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){history.replaceState(null,'',location.href.split('#')[0]);init({day:+c.dataset.n});window.scrollTo({top:0,behavior:'smooth'})}});
+function fromHash(){const m=location.hash.match(/^#s(\d{1,9})$/);if(m)init({seed:+m[1]});else init({day:TODAY})}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

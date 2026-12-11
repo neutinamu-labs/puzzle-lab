@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배달 Rider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+/* VOICE frantic, funny, very Seoul
+   IDEA a delivery app's rider screen at dusk: neon city, a scooter with a wobbling tower of orders on the back
+   PICTURE the side-view street scene with the scooter and the live stack
+   COLOUR Seoul dusk: deep indigo sky into orange, signage magenta and mint, delivery-app mint as the accent
+   TYPE Black Han Sans for the Korean title, Fredoka for numbers, Inter for text
+   LAYOUT one column to 720px: band, scene canvas, two big lean buttons, orders and result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111216);--ink:light-dark(#16171b,#f1f0ee);--muted:light-dark(#5c5f66,#a7aab1);--acc:#2ac1bc;--acc2:#1a8f8b;--panel:light-dark(#f4f6f6,#1b1d21);--edge:light-dark(#d9dddd,#363a40);--ok:light-dark(#1f8a4c,#43b673);--bad:light-dark(#d22f3c,#f0606b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--acc);color:#06302f}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-family:"Black Han Sans",Fredoka,sans-serif;font-weight:400;font-size:clamp(32px,8vw,46px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}.top a{color:#06302f;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+.scene{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#1b1f4a}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,12,30,.55);color:#fff;text-align:center;padding:16px}
+.ov h2{margin:0 0 6px;font-size:26px}.ov p{margin:0 0 12px;font-size:15px;max-width:44ch}
+.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;color:#fff;font-family:Fredoka,sans-serif;font-size:16px;text-shadow:0 1px 4px #000;pointer-events:none}
+.bar{position:absolute;left:10px;right:10px;bottom:8px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);pointer-events:none}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>배달 Rider</h1><p>Deliver tonight's orders across Seoul without dropping anything.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+<main class="wrap">
+  <div class="scene"><canvas id="cv" aria-label="Street scene with your scooter and stacked orders"></canvas>
+    <div class="hud" id="hud"></div><div class="bar"><i id="prog" style="width:0"></i></div>
+    <div class="ov" id="ov"></div></div>
+
+<style>
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pad{min-height:72px;border-radius:14px;border:2px solid var(--ink);background:var(--panel);font-weight:600;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad.on{background:var(--acc);border-color:var(--acc);color:#06302f}
+.pad small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.pad.on small{color:#06302f}
+.tip{font-size:14px;color:var(--muted);margin:8px 0 0}
+.orders{margin-top:16px}.orders h2{margin:0 0 8px;font-size:19px}
+.ol{display:flex;flex-wrap:wrap;gap:8px}
+.o{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--panel);border:1.5px solid var(--edge);font-size:14px}
+.o.lost{border-color:var(--bad);text-decoration:line-through;opacity:.7}.o.ok{border-color:var(--ok)}
+.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid #fff;background:transparent;font-weight:600;color:#fff}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#06302f}
+.res{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--acc)}
+.res h2{margin:0;font-size:24px}.res .btn{border-color:var(--ink);color:var(--ink)}.res .btn.main{color:#06302f;border-color:var(--acc)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:16px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+</style>
+  <div class="pads"><button class="pad" id="lb" type="button">◀ Lean back<small>for brakes and downhills</small></button><button class="pad" id="lf" type="button">Lean forward ▶<small>for speeding up and uphills</small></button></div>
+  <p class="tip">Hold a button (or the arrow keys). Braking throws the stack forward, so lean back; speeding up throws it back, so lean forward. Speed bumps make everything light for a moment.</p>
+  <div id="res"></div>
+  <section class="orders"><h2>Tonight's orders</h2><div class="ol" id="ol"></div></section>
+  <details class="how"><summary>How to play</summary><ol>
+    <li>The scooter rides itself. Your job is to keep the stack of orders on the back from sliding off.</li>
+    <li>Watch the signs coming up on the right: 🚦 red light (braking), ⚠️ speed bump, 🕳️ pothole, ⛰️ uphill, ⤵️ downhill.</li>
+    <li>Lean against the push: back when braking or going downhill, forward when accelerating or going uphill. Don't overdo it, or the stack slides the other way.</li>
+    <li>Your first ride each day is the official one. You can ride again to practise.</li>
+  </ol></details>
+  <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
+</main>
+<script>
+{
+const RG=9.8,RDT=1/120,RACK=0.36,LEANMAX=0.22,LEANRATE=1.1;
+const ITEMS=[
+ ['🍜','짜장면 jjajangmyeon',.40,.12,.55],['🍕','Pizza box',.48,.06,.34],['🍗','Fried chicken',.36,.20,.50],
+ ['🎂','Birthday cake',.30,.18,.60],['☕','4 iced Americanos',.26,.16,.42],['🌶️','Tteokbokki',.28,.10,.48],
+ ['🍧','Bingsu',.22,.16,.50],['🍱','Dosirak',.32,.08,.45],['🥟','Mandu',.24,.09,.50]
+];
+function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function refRider(run,s){const e=envAt(run,Math.max(0,s.t-.3));const want=Math.asin(Math.max(-1,Math.min(1,e.a/RG)))+e.phi;
+  const live=s.X.filter((x,i)=>!s.lost[i]);const drift=live.length?live.reduce((a,b)=>a+b,0)/live.length:0;return Math.round(Math.max(-1,Math.min(1,(want-drift*.9)/LEANMAX)))}
+function delivered(run,ctrl){const st=newState(run);while(!st.done)stepRider(run,st,ctrl(run,st));return st.lost.filter(x=>!x).length}
+function makeRun(day){for(let a=0;a<40;a++){const run=makeRun1(day*31+a);if(delivered(run,()=>0)<=4&&delivered(run,refRider)===run.items.length)return run}return makeRun1(day*31)}
+function makeRun1(seed){
+  const r=rng(seed*7717+13),pool=ITEMS.map((x,i)=>i);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const n=6,items=pool.slice(0,n).map(i=>ITEMS[i]).sort((a,b)=>b[2]-a[2]+(r()-.5)*.08);
+  // route events
+  const ev=[];let t=1.5;const T=42;
+  ev.push({t:.3,k:'go',d:2.2,m:2.4});
+  while(t<T-3){const k=['bump','brake','hill','dip','pothole','go','bump'][Math.floor(r()*7)];
+    if(k==='bump')ev.push({t,k,d:.25,m:.85+r()*.1});
+    if(k==='pothole')ev.push({t,k,d:.16,m:.95});
+    if(k==='brake'){ev.push({t,k,d:1.1+r()*.5,m:3.2+r()*1.4});ev.push({t:t+2.4,k:'go',d:1.8,m:2.2+r()*.6})}
+    if(k==='go')ev.push({t,k,d:1.4,m:1.8+r()*.8});
+    if(k==='hill'||k==='dip')ev.push({t,k,d:3+r()*2,m:(k==='hill'?1:-1)*(.08+r()*.07)});
+    t+=2.2+r()*2.6}
+  ev.push({t:T-1.6,k:'brake',d:1.4,m:3.6});
+  return{items,ev,T};
+}
+function envAt(run,t,r){// returns accel a (forward +), slope phi (nose-up +), lift (0..1), kick
+  let a=0,phi=0,lift=0,kick=0;
+  for(const e of run.ev){const u=(t-e.t)/e.d;if(u<0||u>1)continue;const s=Math.sin(Math.PI*u);
+    if(e.k==='go')a+=e.m*s;if(e.k==='brake')a-=e.m*s;
+    if(e.k==='hill'||e.k==='dip')phi+=e.m*s;
+    if(e.k==='bump'||e.k==='pothole'){lift=Math.max(lift,e.m*s);kick+=(e.k==='pothole'?2.2:1.0)*Math.sin(u*Math.PI*2)}}
+  return{a,phi,lift,kick};
+}
+function newState(run){return{t:0,lean:0,X:run.items.map(()=>0),V:run.items.map(()=>0),lost:run.items.map(()=>false),lostAt:run.items.map(()=>0),done:false}}
+function stepRider(run,s,input){
+  const e=envAt(run,s.t);
+  const tgt=Math.max(-1,Math.min(1,input))*LEANMAX;const dl=tgt-s.lean,mx=LEANRATE*RDT;s.lean+=Math.max(-mx,Math.min(mx,dl));
+  const tilt=s.lean-e.phi,n=Math.max(.04,1-e.lift);
+  const f=RG*Math.sin(tilt)-e.a+e.kick;
+  let lowerA=0,lowerV=0;
+  for(let i=0;i<run.items.length;i++){
+    if(s.lost[i])continue;
+    const mu=run.items[i][4]*(i===0?1.7:.72),w=s.V[i]-lowerV;let A;
+    if(Math.abs(w)<1e-3&&Math.abs(lowerA-f)<=mu*RG*n){A=lowerA}
+    else{const dir=Math.abs(w)>1e-3?Math.sign(w):Math.sign(f-lowerA);A=f-dir*mu*.8*RG*n;
+      const w2=w+(A-lowerA)*RDT;if(Math.abs(w)>1e-3&&Math.sign(w2)!==Math.sign(w)){A=lowerA;s.V[i]=lowerV-lowerA*RDT}}
+    s.V[i]+=A*RDT;s.X[i]+=s.V[i]*RDT;lowerA=A;lowerV=s.V[i];
+  }
+  // topple check from bottom
+  let supL=-RACK,supR=RACK;
+  for(let i=0;i<run.items.length;i++){
+    if(s.lost[i])continue;
+    let m=0,c=0;for(let j=i;j<run.items.length;j++){if(s.lost[j])continue;const mass=run.items[j][2]*run.items[j][3];m+=mass;c+=mass*s.X[j]}
+    const com=c/m;
+    if(com<supL||com>supR){for(let j=i;j<run.items.length;j++)if(!s.lost[j]){s.lost[j]=true;s.lostAt[j]=s.t}break}
+    const w=run.items[i][2]/2;supL=s.X[i]-w;supR=s.X[i]+w;
+  }
+  s.t+=RDT;if(s.t>=run.T)s.done=true;
+}
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,11),DAY=864e5,KEY='dr-v1';
+const COLS=['#f4a261','#e76f51','#e9c46a','#f6bd60','#84a59d','#f28482','#90be6d','#a2d2ff','#cdb4db'];
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const cv=$('cv'),ctx=cv.getContext('2d');const TODAY=todayN();
+let S,raf=null,input=0,keys={l:false,r:false},padL=false,padR=false;
+function init(n){cancelAnimationFrame(raf);const run=makeRun(n);
+  S={n,run,st:newState(run),mode:'ready',dist:0,vis:6,acc:0,last:0,falls:[],official:!store[n]};
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  overlay();orders();renderRes();chips();draw()}
+function overlay(){const o=$('ov');
+  if(S.mode==='ready'){o.hidden=false;o.innerHTML='<div><h2>'+S.run.items.length+' orders, '+Math.round(S.run.T)+' seconds</h2><p>Keep the stack on the back of your scooter. Lean back for brakes and downhills, forward for speeding up and uphills.</p><button class="btn main" id="go" type="button">'+(S.official?'Start delivery':'Ride again (practice)')+'</button></div>'}
+  else o.hidden=true}
+function orders(){const st=S.st,done=S.mode==='done';$('ol').innerHTML=S.run.items.map((it,i)=>'<span class="o'+(st.lost[i]?' lost':done?' ok':'')+'"><span class="em">'+it[0]+'</span>'+it[1]+'</span>').join('')}
+function chips(){let h='';for(let i=0;i<=Math.max(13,TODAY);i++){const r=store[i];h+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(r?' '+r.d+'/'+r.n:'')+'</button>'}$('chips').innerHTML=h}
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);draw()}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+const ICON={brake:'🚦',bump:'⚠️',pothole:'🕳️',hill:'⛰️',dip:'⤵️',go:''};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){
+  if(!S)return;const W=cv.width,H=cv.height,k=W/800;ctx.setTransform(k,0,0,k,0,0);const VW=800,VH=500;
+  const st=S.st,e=envAt(S.run,st.t);
+  const g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#1b1f4a');g.addColorStop(.6,'#7a3b6e');g.addColorStop(1,'#f08a5d');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  // skyline, two parallax layers
+  for(const [sp,col,hb,seed] of [[.15,'#2a2350',170,3],[.4,'#191734',120,7]]){ctx.fillStyle=col;let x=-((S.dist*sp*40)%120);let s=seed;
+    while(x<VW+120){s=(s*16807)%2147483647;const w=50+s%70,h=hb+s%140;ctx.fillRect(x,VH-150-h,w,h+150);
+      if(sp>.3){ctx.fillStyle='rgba(255,214,120,.5)';for(let wy=VH-140-h;wy<VH-170;wy+=18)for(let wx=x+8;wx<x+w-8;wx+=14)if(((wx*7+wy*3+s)|0)%5===0)ctx.fillRect(wx,wy,6,8);ctx.fillStyle=col}x+=w+8}}
+  // road, tilted with the slope
+  const cx=250,gy=380,phi=e.phi;ctx.save();ctx.translate(cx,gy);ctx.rotate(-phi);
+  ctx.fillStyle='#2b2b33';ctx.fillRect(-600,0,1400,300);ctx.fillStyle='#f5d547';const off=(S.dist*40)%80;for(let x=-600-off;x<800;x+=80)ctx.fillRect(x,40,40,5);
+  ctx.fillStyle='#55555f';ctx.fillRect(-600,0,1400,6);
+  // upcoming signs
+  ctx.font='28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';
+  for(const ev of S.run.ev){const dt=ev.t-st.t;if(dt<-.5||dt>4||!ICON[ev.k])continue;const x=dt*S.vis*40;ctx.fillText(ICON[ev.k],x,-14);
+    if(ev.k==='bump'){ctx.fillStyle='#f5d547';rr(x-18,-6,36,8,4);ctx.fill()}}
+  // scooter
+  const jolt=-e.lift*10;ctx.translate(0,jolt);ctx.save();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-55,-22,22,0,7);ctx.arc(70,-22,22,0,7);ctx.fill();ctx.fillStyle='#888';ctx.beginPath();ctx.arc(-55,-22,8,0,7);ctx.arc(70,-22,8,0,7);ctx.fill();
+  ctx.fillStyle='#2ac1bc';rr(-75,-70,150,34,14);ctx.fill();ctx.fillRect(40,-110,10,50);ctx.fillStyle='#ddd';ctx.fillRect(30,-112,30,6);
+  // rider
+  ctx.save();ctx.translate(-5,-70);ctx.rotate(st.lean*1.2);ctx.fillStyle='#2b2d42';rr(-14,-70,28,70,10);ctx.fill();ctx.fillStyle='#2ac1bc';ctx.beginPath();ctx.arc(0,-82,16,0,7);ctx.fill();ctx.fillStyle='#16171b';ctx.fillRect(4,-88,14,8);ctx.restore();
+  // rack + stack (rotated by lean)
+  ctx.translate(-62,-74);ctx.rotate(st.lean);const SC=150;
+  ctx.fillStyle='#16171b';ctx.fillRect(-RACK*SC,-4,RACK*SC*2,8);ctx.fillStyle='#2ac1bc';rr(-RACK*SC,-60,RACK*SC*2,56,6);ctx.fill();ctx.fillStyle='#06302f';ctx.font='600 15px Fredoka,sans-serif';ctx.fillText('배달',0,-26);
+  let y=-60;S.run.items.forEach((it,i)=>{if(st.lost[i])return;const w=it[2]*SC,h=Math.max(16,it[3]*SC*.9);y-=h;const x=st.X[i]*SC-w/2;
+    ctx.fillStyle=COLS[i%COLS.length];rr(x,y,w,h,5);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.stroke();
+    ctx.font=Math.min(h*.8,24)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(it[0],x+w/2,y+h*.75)});
+  ctx.restore();ctx.restore();
+  // falling items (screen space)
+  for(const f of S.falls){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(f.e,0,0);ctx.restore()}
+  const live=st.lost.filter(x=>!x).length;
+  $('hud').innerHTML='<span>'+live+'/'+S.run.items.length+' orders on board</span><span>'+Math.max(0,Math.ceil(S.run.T-st.t))+'s</span>';
+  $('prog').style.width=(Math.min(1,st.t/S.run.T)*100)+'%';
+}
+function frame(ts){
+  if(S.mode!=='ride')return;const dt=Math.min(.05,(ts-S.last)/1000||0);S.last=ts;S.acc+=dt;
+  input=(keys.r||padR?1:0)-(keys.l||padL?1:0);
+  const before=S.st.lost.slice();
+  while(S.acc>=RDT&&!S.st.done){stepRider(S.run,S.st,input);S.acc-=RDT;const e=envAt(S.run,S.st.t);S.vis=Math.max(2.5,S.vis+e.a*RDT*.8);S.dist+=S.vis*RDT}
+  S.st.lost.forEach((l,i)=>{if(l&&!before[i]){S.falls.push({e:S.run.items[i][0],x:250-62+S.st.X[i]*150,y:250,vx:-60-S.vis*30+Math.sign(S.st.X[i])*80,vy:-150,r:0,vr:(Math.random()-.5)*8});orders()}});
+  for(const f of S.falls){f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt}S.falls=S.falls.filter(f=>f.y<600);
+  draw();
+  if(S.st.done){finish();return}
+  raf=requestAnimationFrame(frame);
+}
+function finish(){S.mode='done';const d=S.st.lost.filter(x=>!x).length,n=S.run.items.length;
+  if(S.official){store[S.n]={d,n,lost:S.run.items.filter((it,i)=>S.st.lost[i]).map(it=>it[0]).join('')};save()}
+  orders();renderRes();chips();draw()}
+function share(){const r=store[S.n];if(!r)return'';return '배달 Rider #'+(S.n+1)+' 🛵\nDelivered '+r.d+'/'+r.n+(r.lost?' · lost '+r.lost:' · perfect run! ⭐')}
+function renderRes(){
+  if(S.mode!=='done'&&!store[S.n]){$('res').innerHTML='';return}
+  const r=store[S.n],d=S.mode==='done'?S.st.lost.filter(x=>!x).length:r.d,n=S.run.items.length;
+  const msg=d===n?'Perfect delivery! Five stars from every customer.':d>=n-1?'So close. One unhappy customer.':d>=n/2?'Some customers are getting a refund.':'The street is covered in food.';
+  $('res').innerHTML='<div class="res"><h2>'+(S.mode==='done'&&!S.official?'Practice: ':'')+'Delivered '+d+'/'+n+'</h2><p>'+msg+'</p>'+(r?'<p style="font-size:14px;color:var(--muted);margin:4px 0 0">Official result today: '+r.d+'/'+r.n+'</p>':'')+'<div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button><button class="btn" id="again" type="button">Ride again (practice)</button></div><pre>'+share()+'</pre></div>';
+}
+function start(){S.st=newState(S.run);S.mode='ride';S.dist=0;S.vis=6;S.acc=0;S.falls=[];S.official=!store[S.n];overlay();orders();$('res').innerHTML='';S.last=performance.now();raf=requestAnimationFrame(frame)}
+$('ov').addEventListener('click',e=>{if(e.target.closest('#go'))start()});
+$('res').addEventListener('click',e=>{if(e.target.closest('#again')){S.mode='ready';S.st=newState(S.run);S.official=false;overlay();orders();draw();window.scrollTo({top:0,behavior:'smooth'})}
+  if(e.target.closest('#cp')){const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}}});
+const hold=(el,set)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);set(true);el.classList.add('on')});
+  for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{set(false);el.classList.remove('on')});el.addEventListener('contextmenu',e=>e.preventDefault())};
+hold($('lb'),v=>padL=v);hold($('lf'),v=>padR=v);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){keys.l=true;e.preventDefault()}if(e.key==='ArrowRight'){keys.r=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;if(e.key==='ArrowRight')keys.r=false});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>

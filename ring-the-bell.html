@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring the Bell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE tinkering, playful, a satisfying ding
+   IDEA a workshop pegboard where you mount ramps, springs and a fan, then drop a marble
+   PICTURE the board itself, with the marble's path traced after each drop
+   COLOUR pegboard cream with dot grid, teal accent for pieces, brass bell, coral for springs
+   TYPE Fredoka titles, Inter text
+   LAYOUT laptop: board left, toolbox and controls right; phone: band, toolbox, board, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#18191b,#f0efec);--muted:light-dark(#5e6066,#a6a8ae);--board:light-dark(#f3ead8,#262019);--dot:light-dark(#d9ccb0,#3d342a);--acc:#0f8b8d;--spring:#ef6351;--fan:#5b8def;--brass:#d4a017;--panel:light-dark(#f6f5f2,#1d1e21);--edge:light-dark(#dcdad4,#37383d);--ok:light-dark(#1f8a4c,#43b673)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--acc);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-block:18px 16px}
+.top h1{margin:0;font-size:clamp(30px,8vw,42px);line-height:1}
+.top p{margin:4px 0 0;font-size:15px}.top a{color:#fff;font-size:14px}
+.day{text-align:right;font-size:14px;line-height:1.2}.day b{display:block;font-family:Fredoka,sans-serif;font-size:30px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:22px;padding-top:16px;align-items:start}
+@media(max-width:720px){.game{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.board{width:100%;max-width:420px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid var(--edge)}
+.board svg{display:block;width:100%;height:auto;touch-action:none}
+</style>
+<header class="top"><div class="wrap">
+  <div><a href="index.html">← Puzzle Lab</a><h1>Ring the Bell</h1><p>Place a few pieces, drop the marble, ring the bell.</p></div>
+  <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
+</div></header>
+<main class="wrap">
+<div class="game">
+  <div class="board"><svg id="svg" viewBox="0 0 300 400" aria-label="Pegboard"></svg></div>
+
+<style>
+.side h2{margin:0;font-size:22px}
+.side .lv{margin:2px 0 10px;color:var(--muted);font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{min-height:52px;padding:6px 12px;border-radius:10px;border:2px solid var(--edge);background:var(--bg);font-weight:600;display:flex;gap:8px;align-items:center}
+.tool.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tool:disabled{opacity:.4;cursor:not-allowed}
+.tool small{font-weight:400;color:var(--muted)}
+.sw{width:22px;height:6px;border-radius:3px;display:inline-block}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 0;min-height:42px}
+.selbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:46px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.stat{display:flex;gap:16px;margin-top:12px;font-size:15px;color:var(--muted)}.stat b{color:var(--ink);font-family:Fredoka,sans-serif;font-size:20px}
+.win{margin-top:14px;padding:16px;border-radius:12px;background:var(--panel);border-top:5px solid var(--brass)}
+.win h2{margin:0;font-size:24px}
+pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;font:15px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.how{margin-top:16px}.how summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.how ol{margin:0;padding-left:20px;font-size:15px}
+.arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;padding:0 10px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+</style>
+  <section class="side">
+    <h2 id="lvName"></h2><p class="lv" id="lvSub"></p>
+    <div class="tools" id="tools"></div>
+    <p class="hint" id="hint"></p>
+    <div class="selbar" id="selbar"></div>
+    <div class="ctrl"><button class="btn main" id="drop" type="button">Drop the marble</button><button class="btn" id="clear" type="button">Clear pieces</button></div>
+    <div class="stat"><span>Drops <b id="drops">0</b></span><span>Pieces used <b id="used">0</b></span></div>
+    <div id="win"></div>
+    <details class="how"><summary>How to play</summary><ol>
+      <li>Tap a tool, then tap the board to place it. Tap a placed piece to select it, then rotate it, remove it, or drag it somewhere else.</li>
+      <li><b>Ramp</b>: a plank the marble rolls along. <b>Spring</b>: bounces the marble away hard. <b>Fan</b>: blows the marble the way it points.</li>
+      <li>Press Drop. The marble's path stays drawn so you can adjust. Fewer pieces and fewer drops is better.</li>
+    </ol></details>
+  </section>
+</div>
+<section class="arch"><h2>Test build: all levels</h2><div class="chips" id="chips"></div></section>
+</main>
+<script>
+{
+const BW=300,BH=400,BR=7,GRAV=620,BDT=1/240,BTMAX=9;
+const PLEN={plank:74,bounce:46};
+const LEVELS=[
+{name:'First drop',start:[40,26],v0:[30,0],bell:[250,330],walls:[],allow:{plank:1}},
+{name:'Over the wall',start:[40,26],v0:[25,0],bell:[248,350],walls:[[160,230,160,400]],allow:{bounce:1,plank:1}},
+{name:'The cup',start:[260,26],v0:[-30,0],bell:[150,262],walls:[[110,210,125,290],[175,290,190,210],[125,290,175,290]],allow:{plank:1,bounce:1,fan:1}},
+{name:'Up, up and away',start:[40,26],v0:[25,0],bell:[250,92],walls:[[200,140,300,140]],allow:{fan:1,plank:1}},
+{name:'Under the shelf',start:[40,26],v0:[30,0],bell:[56,360],walls:[[0,190,190,240]],allow:{plank:2}}
+];
+function segOf(p){const L=PLEN[p.type],a=p.a*Math.PI/12,dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2;return[p.x-dx,p.y-dy,p.x+dx,p.y+dy]}
+function collideSeg(b,s,e,minOut){
+  const [x1,y1,x2,y2]=s,vx=x2-x1,vy=y2-y1,l2=vx*vx+vy*vy;let t=((b.x-x1)*vx+(b.y-y1)*vy)/l2;t=Math.max(0,Math.min(1,t));
+  const qx=x1+vx*t,qy=y1+vy*t;let dx=b.x-qx,dy=b.y-qy;const d=Math.hypot(dx,dy),lim=BR+2;
+  if(d>=lim||d===0)return false;const nx=dx/d,ny=dy/d;b.x=qx+nx*lim;b.y=qy+ny*lim;
+  const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;
+    if(minOut){const v2=b.vx*nx+b.vy*ny;if(v2<minOut){b.vx+=(minOut-v2)*nx;b.vy+=(minOut-v2)*ny}}
+    const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.vx-=vt*tx*.015;b.vy-=vt*ty*.015}
+  return true;
+}
+function simulate(lv,pieces,keep){
+  const b={x:lv.start[0],y:lv.start[1],vx:lv.v0[0],vy:lv.v0[1]},path=[];
+  const walls=[[0,0,0,BH],[BW,0,BW,BH],[0,BH,BW,BH],...lv.walls];
+  const segs=pieces.filter(p=>p.type!=='fan').map(p=>({s:segOf(p),bounce:p.type==='bounce'}));
+  const fans=pieces.filter(p=>p.type==='fan').map(p=>{const a=p.a*Math.PI/12;return{x:p.x,y:p.y,dx:Math.cos(a),dy:Math.sin(a)}});
+  let t=0,still=0,res=null,n=0;
+  while(!res){
+    let ax=0,ay=GRAV;for(const f of fans){const rx=b.x-f.x,ry=b.y-f.y,al=rx*f.dx+ry*f.dy,pe=-rx*f.dy+ry*f.dx;if(al>0&&al<120&&Math.abs(pe)<26){ax+=f.dx*1500;ay+=f.dy*1500}}
+    b.vx+=ax*BDT;b.vy+=ay*BDT;b.x+=b.vx*BDT;b.y+=b.vy*BDT;
+    for(const w of walls)collideSeg(b,w,.3,0);
+    for(const s of segs)collideSeg(b,s.s,s.bounce?.9:.3,s.bounce?380:0);
+    t+=BDT;n++;if(keep&&n%4===0)path.push([b.x,b.y]);
+    if(Math.hypot(b.x-lv.bell[0],b.y-lv.bell[1])<BR+15)res='ring';
+    else if(b.x<-20||b.x>BW+20||b.y<-200||b.y>BH+20)res='out';
+    else{const sp=Math.hypot(b.vx,b.vy);still=sp<6?still+BDT:0;if(still>.6||t>BTMAX)res='stop'}
+  }
+  if(keep)path.push([b.x,b.y]);
+  return{res,path};
+}
+const $=id=>document.getElementById(id);
+const START=new Date(2026,11,11),DAY=864e5,KEY='rb-v1',NAMES={plank:'Ramp',bounce:'Spring',fan:'Fan'},COL={plank:'var(--acc)',bounce:'var(--spring)',fan:'var(--fan)'};
+const DEF={plank:2,bounce:0,fan:18};
+const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const TODAY=todayN();let S,anim=null;
+function init(n){cancelAnimationFrame(anim);const lv=LEVELS[n%LEVELS.length];
+  S={n,lv,pieces:[],tool:null,sel:null,drops:0,won:false,last:null,ball:null,running:false,drag:null};
+  const r=store[n];if(r){S.pieces=r.pieces;S.drops=r.drops;S.won=r.won;if(S.pieces.length)S.last=simulate(lv,S.pieces,true)}
+  const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  render()}
+const left=t=>(S.lv.allow[t]||0)-S.pieces.filter(p=>p.type===t).length;
+function persist(){store[S.n]={pieces:S.pieces,drops:S.drops,won:S.won};save()}
+function pieceSvg(p,i){
+  const sel=i===S.sel?' stroke-dasharray="0" ':'';
+  if(p.type==='fan'){const a=p.a*15;return '<g data-i="'+i+'" class="pc" transform="translate('+p.x+' '+p.y+') rotate('+a+')"><rect x="0" y="-26" width="120" height="52" fill="var(--fan)" opacity=".12"/>'+[20,50,80].map(x=>'<path d="M'+x+' -10 l12 10 l-12 10" fill="none" stroke="var(--fan)" stroke-width="2" opacity=".55"/>').join('')+'<circle r="13" fill="var(--fan)"/><path d="M0 -9 Q6 -3 0 0 Q-6 3 0 9 M-9 0 Q-3 -6 0 0 Q3 6 9 0" stroke="#fff" stroke-width="2" fill="none"/>'+(i===S.sel?'<circle r="19" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>':'')+'<circle r="22" fill="transparent"/></g>'}
+  const s=segOf(p),c=COL[p.type];
+  return '<g data-i="'+i+'" class="pc"><line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="transparent" stroke-width="26"/>'+(i===S.sel?'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" opacity=".25"/>':'')+'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="'+c+'" stroke-width="5" stroke-linecap="round"'+(p.type==='bounce'?' stroke-dasharray="3 3"':'')+'/></g>';
+}
+function draw(){
+  const lv=S.lv;let h='<defs><pattern id="pg" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.6" fill="var(--dot)"/></pattern></defs><rect width="300" height="400" fill="var(--board)"/><rect width="300" height="400" fill="url(#pg)"/>';
+  lv.walls.forEach(w=>h+='<line x1="'+w[0]+'" y1="'+w[1]+'" x2="'+w[2]+'" y2="'+w[3]+'" stroke="#7a5a3a" stroke-width="6" stroke-linecap="round"/>');
+  h+='<rect x="'+(lv.start[0]-14)+'" y="0" width="28" height="12" rx="3" fill="#7a5a3a"/>';
+  const b=lv.bell;h+='<g transform="translate('+b[0]+' '+b[1]+')"><path d="M-13 8 Q-13 -12 0 -14 Q13 -12 13 8 Z" fill="var(--brass)" stroke="#8a6a10" stroke-width="1.5"/><rect x="-15" y="7" width="30" height="4" rx="2" fill="#8a6a10"/><circle cy="13" r="3" fill="#8a6a10"/></g>';
+  if(S.last&&!S.running){h+='<polyline points="'+S.last.path.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+(S.last.res==='ring'?'var(--ok)':'var(--ink)')+'" stroke-width="1.5" stroke-dasharray="2 3" opacity=".55"/>'}
+  S.pieces.forEach((p,i)=>h+=pieceSvg(p,i));
+  const bp=S.ball||[lv.start[0],lv.start[1]];h+='<circle cx="'+bp[0]+'" cy="'+bp[1]+'" r="'+BR+'" fill="#3a3f48" stroke="#fff" stroke-width="1.5"/>';
+  if(S.won&&!S.running)h+='<text x="'+b[0]+'" y="'+(b[1]-24)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" fill="var(--ink)">DING!</text>';
+  $('svg').innerHTML=h;
+}
+function render(){
+  const lv=S.lv;$('lvName').textContent=(S.n%LEVELS.length+1)+'. '+lv.name;
+  $('lvSub').textContent='Tools allowed: '+Object.entries(lv.allow).map(([t,n])=>n+' '+NAMES[t].toLowerCase()+(n>1?'s':'')).join(', ');
+  $('tools').innerHTML=Object.keys(lv.allow).map(t=>'<button type="button" class="tool'+(S.tool===t?' on':'')+'" data-t="'+t+'"'+(left(t)<=0||S.won?' disabled':'')+'><span class="sw" style="background:'+COL[t]+'"></span>'+NAMES[t]+' <small>×'+left(t)+'</small></button>').join('');
+  $('hint').textContent=S.won?'You rang it! Try another level below.':S.tool?'Tap the board to place a '+NAMES[S.tool].toLowerCase()+'.':S.sel!==null?'Rotate, remove, or drag the selected piece.':S.last&&S.last.res!=='ring'?'Close? The dotted line shows where the marble went. Adjust and drop again.':'Pick a tool, place it on the board, then drop the marble.';
+  $('selbar').innerHTML=S.sel!==null&&!S.won?'<button class="btn" id="rl" type="button">⟲ Rotate</button><button class="btn" id="rr" type="button">⟳ Rotate</button><button class="btn" id="rm" type="button">Remove</button>':'';
+  $('drop').disabled=S.running||S.won;$('clear').disabled=S.running||S.won||!S.pieces.length;
+  $('drops').textContent=S.drops;$('used').textContent=S.pieces.length;
+  $('win').innerHTML=S.won?'<div class="win"><h2>Ding! 🔔</h2><p>'+lv.name+': rang it with '+S.pieces.length+' piece'+(S.pieces.length===1?'':'s')+' on drop '+S.drops+'.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  let ch='';for(let i=0;i<=Math.max(LEVELS.length-1,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+' '+LEVELS[i%LEVELS.length].name+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
+  draw();
+}
+const share=()=>'Ring the Bell #'+(S.n+1)+' 🔔\nRang it with '+S.pieces.length+' piece'+(S.pieces.length===1?'':'s')+' on drop '+S.drops+'\n'+S.pieces.map(p=>p.type==='plank'?'📏':p.type==='bounce'?'🌀':'🌬️').join('');
+function pt(e){const r=$('svg').getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*400]}
+const snap=v=>Math.round(v/10)*10;
+$('svg').addEventListener('pointerdown',e=>{if(S.running||S.won)return;const p=pt(e);
+  const g=e.target.closest('.pc');
+  if(g&&!S.tool){const i=+g.dataset.i;S.sel=i;S.drag={i,ox:p[0]-S.pieces[i].x,oy:p[1]-S.pieces[i].y,moved:false};$('svg').setPointerCapture(e.pointerId);render();return}
+  if(S.tool){S.pieces.push({type:S.tool,x:snap(p[0]),y:snap(p[1]),a:DEF[S.tool]});S.sel=S.pieces.length-1;S.tool=null;persist();render();return}
+  S.sel=null;render()});
+$('svg').addEventListener('pointermove',e=>{if(!S.drag)return;const p=pt(e),q=S.pieces[S.drag.i];const nx=snap(p[0]-S.drag.ox),ny=snap(p[1]-S.drag.oy);if(nx!==q.x||ny!==q.y){q.x=Math.max(0,Math.min(300,nx));q.y=Math.max(20,Math.min(390,ny));S.drag.moved=true;draw()}});
+$('svg').addEventListener('pointerup',()=>{if(S.drag){S.drag=null;persist();render()}});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b||b.disabled)return;S.tool=S.tool===b.dataset.t?null:b.dataset.t;S.sel=null;render()});
+$('selbar').addEventListener('click',e=>{const p=S.pieces[S.sel];if(!p)return;
+  if(e.target.closest('#rl')){p.a=(p.a+23)%24}else if(e.target.closest('#rr')){p.a=(p.a+1)%24}else if(e.target.closest('#rm')){S.pieces.splice(S.sel,1);S.sel=null}persist();render()});
+$('clear').addEventListener('click',()=>{S.pieces=[];S.sel=null;S.last=null;persist();render()});
+$('drop').addEventListener('click',()=>{
+  const res=simulate(S.lv,S.pieces,true);S.drops++;S.sel=null;S.tool=null;S.running=true;render();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let i=0;
+  const tick=()=>{i+=reduce?1e9:1;S.ball=res.path[Math.min(i,res.path.length-1)];draw();
+    if(i<res.path.length-1)anim=requestAnimationFrame(tick);else{S.running=false;S.ball=null;S.last=res;if(res.res==='ring')S.won=true;persist();render()}};
+  tick()});
+$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
+init(TODAY);
+}
+</script>
+</body>
+</html>
