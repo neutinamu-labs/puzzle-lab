@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -73,12 +74,14 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 </style>
   <div class="pads"><button class="pad" id="lb" type="button">◀ Lean back<small>for brakes and downhills</small></button><button class="pad" id="lf" type="button">Lean forward ▶<small>for speeding up and uphills</small></button></div>
-  <p class="tip">Hold a button (or the arrow keys). Braking throws the stack forward, so lean back; speeding up throws it back, so lean forward. Speed bumps make everything light for a moment.</p>
+  <p class="tip">You can't steer or dodge: the scooter rides itself, and your job is to keep the stack balanced through whatever comes. Tilt your phone to lean (the Tilt button picks left–right or front–back), or hold a button (arrow keys on a computer). Braking throws the stack forward, so lean back; speeding up throws it back, so lean forward. Speed bumps make everything light for a moment.</p>
+  <div class="ctrl"><button class="pad" id="tiltBtn" type="button" style="min-height:48px;font-size:15px;padding:0 16px" hidden>Tilt: left–right</button><span class="tip" id="tiltHow" style="margin:0;align-self:center" hidden></span></div>
   <div id="res"></div>
   <section class="orders"><h2>Tonight's orders</h2><div class="ol" id="ol"></div></section>
   <details class="how"><summary>How to play</summary><ol>
-    <li>The scooter rides itself. Your job is to keep the stack of orders on the back from sliding off.</li>
-    <li>Watch the signs coming up on the right: 🚦 red light (braking), ⚠️ speed bump, 🕳️ pothole, ⛰️ uphill, ⤵️ downhill.</li>
+    <li>The scooter rides itself, so you can't steer or dodge anything. Your job is to keep the stack of orders on the back from sliding off as you hit things.</li>
+    <li>Tilt your phone to lean, or hold the lean buttons. The <b>Tilt</b> button switches between left–right tilt, front–back tilt and off. It calibrates to how you're holding the phone when you press Start.</li>
+    <li>Watch the signs coming up on the right so you can brace: 🚦 red light (braking), ⚠️ speed bump, 🕳️ pothole, ⛰️ uphill, ⤵️ downhill.</li>
     <li>Lean against the push: back when braking or going downhill, forward when accelerating or going uphill. Don't overdo it, or the stack slides the other way.</li>
     <li>Your first ride each day is the official one. You can ride again to practise.</li>
   </ol></details>
@@ -154,13 +157,23 @@ const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.ge
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const cv=$('cv'),ctx=cv.getContext('2d');const TODAY=todayN();
-let S,raf=null,input=0,keys={l:false,r:false},padL=false,padR=false;
+let S,raf=null,input=0,keys={l:false,r:false},padL=false,padR=false,tilt=null,tiltSeen=false,raw={lr:null,fb:null},base={lr:0,fb:0};
+let tiltMode='lr';try{tiltMode=localStorage.getItem('dr-tilt')||'lr'}catch(e){}
+const MODES=['lr','fb','off'],MODE_LBL={lr:'left–right',fb:'front–back',off:'off'};
+function readTilt(e){const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+  // lr: tilting the right edge down = forward. fb: tilting the top of the phone away from you = forward.
+  if(a===90)return{lr:e.beta,fb:-e.gamma};if(a===270||a===-90)return{lr:-e.beta,fb:e.gamma};return{lr:e.gamma,fb:-e.beta}}
+function updTilt(){if(tiltMode==='off'||raw[tiltMode]==null){tilt=null;return}let d=raw[tiltMode]-base[tiltMode];d=Math.abs(d)<3?0:d-Math.sign(d)*3;tilt=Math.max(-1,Math.min(1,d/15))}
+addEventListener('deviceorientation',e=>{if(e.gamma==null&&e.beta==null)return;const r=readTilt(e);if(r.lr==null||isNaN(r.lr))return;raw=r;if(!tiltSeen){tiltSeen=true;tiltUI()}updTilt()});
+function tiltUI(){const b=document.getElementById('tiltBtn'),h=document.getElementById('tiltHow');if(!b)return;b.hidden=!tiltSeen;if(h)h.hidden=!tiltSeen;
+  b.textContent='Tilt: '+MODE_LBL[tiltMode];b.classList.toggle('on',tiltMode!=='off');
+  if(h)h.textContent=tiltMode==='lr'?'Tilt the phone right to lean forward, left to lean back (like tilting the picture).':tiltMode==='fb'?'Tip the top of the phone away from you to lean forward, towards you to lean back.':'Tilt is off. Use the buttons.'}
 function init(n){cancelAnimationFrame(raf);const run=makeRun(n);
   S={n,run,st:newState(run),mode:'ready',dist:0,vis:6,acc:0,last:0,falls:[],official:!store[n]};
   const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   overlay();orders();renderRes();chips();draw()}
 function overlay(){const o=$('ov');
-  if(S.mode==='ready'){o.hidden=false;o.innerHTML='<div><h2>'+S.run.items.length+' orders, '+Math.round(S.run.T)+' seconds</h2><p>Keep the stack on the back of your scooter. Lean back for brakes and downhills, forward for speeding up and uphills.</p><button class="btn main" id="go" type="button">'+(S.official?'Start delivery':'Ride again (practice)')+'</button></div>'}
+  if(S.mode==='ready'){o.hidden=false;o.innerHTML='<div><h2>'+S.run.items.length+' orders, '+Math.round(S.run.T)+' seconds</h2><p>The scooter rides itself, so you can\'t dodge anything: brace for it. Tilt your phone to lean (or hold the buttons below). Lean back for brakes and downhills, forward for speeding up and uphills.</p><button class="btn main" id="go" type="button">'+(S.official?'Start delivery':'Ride again (practice)')+'</button></div>'}
   else o.hidden=true}
 function orders(){const st=S.st,done=S.mode==='done';$('ol').innerHTML=S.run.items.map((it,i)=>'<span class="o'+(st.lost[i]?' lost':done?' ok':'')+'"><span class="em">'+it[0]+'</span>'+it[1]+'</span>').join('')}
 function chips(){let h='';for(let i=0;i<=Math.max(13,TODAY);i++){const r=store[i];h+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(r?' '+r.d+'/'+r.n:'')+'</button>'}$('chips').innerHTML=h}
@@ -200,12 +213,12 @@ function draw(){
   // falling items (screen space)
   for(const f of S.falls){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.font='30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(f.e,0,0);ctx.restore()}
   const live=st.lost.filter(x=>!x).length;
-  $('hud').innerHTML='<span>'+live+'/'+S.run.items.length+' orders on board</span><span>'+Math.max(0,Math.ceil(S.run.T-st.t))+'s</span>';
+  $('hud').innerHTML='<span>'+live+'/'+S.run.items.length+' orders on board</span>'+(tiltSeen&&tiltMode!=='off'?'<span>📱 tilt '+(input>0.05?'▶':input<-0.05?'◀':'•')+'</span>':'')+'<span>'+Math.max(0,Math.ceil(S.run.T-st.t))+'s</span>';
   $('prog').style.width=(Math.min(1,st.t/S.run.T)*100)+'%';
 }
 function frame(ts){
   if(S.mode!=='ride')return;const dt=Math.min(.05,(ts-S.last)/1000||0);S.last=ts;S.acc+=dt;
-  input=(keys.r||padR?1:0)-(keys.l||padL?1:0);
+  const btn=(keys.r||padR?1:0)-(keys.l||padL?1:0);input=btn!==0?btn:(tilt!==null?tilt:0);
   const before=S.st.lost.slice();
   while(S.acc>=RDT&&!S.st.done){stepRider(S.run,S.st,input);S.acc-=RDT;const e=envAt(S.run,S.st.t);S.vis=Math.max(2.5,S.vis+e.a*RDT*.8);S.dist+=S.vis*RDT}
   S.st.lost.forEach((l,i)=>{if(l&&!before[i]){S.falls.push({e:S.run.items[i][0],x:250-62+S.st.X[i]*150,y:250,vx:-60-S.vis*30+Math.sign(S.st.X[i])*80,vy:-150,r:0,vr:(Math.random()-.5)*8});orders()}});
@@ -224,7 +237,7 @@ function renderRes(){
   const msg=d===n?'Perfect delivery! Five stars from every customer.':d>=n-1?'So close. One unhappy customer.':d>=n/2?'Some customers are getting a refund.':'The street is covered in food.';
   $('res').innerHTML='<div class="res"><h2>'+(S.mode==='done'&&!S.official?'Practice: ':'')+'Delivered '+d+'/'+n+'</h2><p>'+msg+'</p>'+(r?'<p style="font-size:14px;color:var(--muted);margin:4px 0 0">Official result today: '+r.d+'/'+r.n+'</p>':'')+'<div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button><button class="btn" id="again" type="button">Ride again (practice)</button></div><pre>'+share()+'</pre></div>';
 }
-function start(){S.st=newState(S.run);S.mode='ride';S.dist=0;S.vis=6;S.acc=0;S.falls=[];S.official=!store[S.n];overlay();orders();$('res').innerHTML='';S.last=performance.now();raf=requestAnimationFrame(frame)}
+function start(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(()=>{}).catch(()=>{})}catch(e){}base={lr:raw.lr||0,fb:raw.fb||0};updTilt();S.st=newState(S.run);S.mode='ride';S.dist=0;S.vis=6;S.acc=0;S.falls=[];S.official=!store[S.n];overlay();orders();$('res').innerHTML='';S.last=performance.now();raf=requestAnimationFrame(frame)}
 $('ov').addEventListener('click',e=>{if(e.target.closest('#go'))start()});
 $('res').addEventListener('click',e=>{if(e.target.closest('#again')){S.mode='ready';S.st=newState(S.run);S.official=false;overlay();orders();draw();window.scrollTo({top:0,behavior:'smooth'})}
   if(e.target.closest('#cp')){const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}}});
@@ -234,7 +247,8 @@ hold($('lb'),v=>padL=v);hold($('lf'),v=>padR=v);
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){keys.l=true;e.preventDefault()}if(e.key==='ArrowRight'){keys.r=true;e.preventDefault()}});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;if(e.key==='ArrowRight')keys.r=false});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
-init(TODAY);
+$('tiltBtn').addEventListener('click',()=>{tiltMode=MODES[(MODES.indexOf(tiltMode)+1)%MODES.length];try{localStorage.setItem('dr-tilt',tiltMode)}catch(e){}if(raw.lr!=null)base={lr:raw.lr,fb:raw.fb};updTilt();tiltUI()});
+init(TODAY);tiltUI();
 }
 </script>
 </body>
