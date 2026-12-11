@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
 </div></header>
 <main class="wrap">
-  <p class="goal"><b>Goal:</b> hang all seven ornaments so <b>all three branches are level</b>, with <b>at least two ornaments on each lower branch</b>. Each branch is a see-saw: a side's pull is <b>weight × distance</b> (the numbers on the branch). The two lower branches hang from the top branch, so each one's <b>total weight</b> pulls on the hook it hangs from.</p>
+  <p class="goal"><b>Goal:</b> hang the rest of the ornaments so <b>all three branches are level</b>, with <b>at least two ornaments on each lower branch</b>. Ornaments tied on with a <b>red bow</b> are already hung and stay put. The <b>silver ❔ bauble</b> has a secret weight (1 to 4): hang it and watch which way the branch tips. A side's pull is <b>weight × distance</b>, and each lower branch pulls on the top branch with its <b>total weight</b>. The little numbers above each branch show its left and right pull.</p>
   <div class="win-dow"><svg id="svg" viewBox="0 0 400 430" role="img" aria-label="A frosty window with a tree-shaped mobile"></svg></div>
 
 <style>
@@ -71,7 +71,7 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
 .arch{margin:16px 0 40px}.arch h2{font-size:18px;margin:0 0 8px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:44px;min-width:56px;border-radius:8px;border:1.5px solid var(--edge);background:var(--bg);font-weight:600}.chip.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 </style>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="tb-red" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a90"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-gold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#c99a0b"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-blue" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8d4ff"/><stop offset=".55" stop-color="#1f5fbf"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-green" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8f0b8"/><stop offset=".55" stop-color="#1e7a46"/><stop offset="1" stop-color="#111"/></radialGradient></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="tb-red" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a90"/><stop offset=".55" stop-color="#b3261e"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-gold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff2a8"/><stop offset=".55" stop-color="#c99a0b"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-blue" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8d4ff"/><stop offset=".55" stop-color="#1f5fbf"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-green" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#a8f0b8"/><stop offset=".55" stop-color="#1e7a46"/><stop offset="1" stop-color="#111"/></radialGradient><radialGradient id="tb-silver" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#8f9bb0"/><stop offset="1" stop-color="#111"/></radialGradient></defs></svg>
   <div class="tray" id="tray"></div>
   <p class="hint" id="hint"></p>
   <div class="read" id="read"></div>
@@ -80,58 +80,78 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
   <div id="win"></div>
   <details class="how"><summary>How to play</summary><ol>
     <li>Tap an ornament, then tap an empty hook (the dashed rings) to hang it. Tap a hanging ornament to take it back down.</li>
-    <li>Each ornament shows its weight. On each branch, add up weight × distance on the left and on the right; they must match.</li>
-    <li>The two lower branches hang from the top branch: on the top branch, each counts as its total weight at the hook it hangs from. Tip: balance the lower branches first.</li>
-    <li>Each lower branch needs at least two ornaments, and all seven must be hung.</li>
-    <li>Solve it and a lit Christmas tree appears behind your mobile.</li>
+    <li>Ornaments with a red bow start on the mobile and can't be moved, so today's mobile begins tipped over.</li>
+    <li>Each ornament shows its weight. On each branch, add up weight × distance on the left and on the right; they must match. The label above each branch adds it up for you (heavier side in red, green ✓ when level).</li>
+    <li>The silver ❔ bauble's weight is secret. Its side shows as "?", and a branch carrying it tips the same amount whichever way it's heavier, so you can only tell <i>which</i> side is heavier. Work out what it weighs from how the branches tip.</li>
+    <li>The two lower branches hang from the top branch: on the top branch, each counts as its total weight at the hook it hangs from.</li>
+    <li>Each lower branch needs at least two ornaments, and all seven must be hung. Solve it and the mobile turns into a lit Christmas tree, and you find out what the ❔ weighed.</li>
   </ol></details>
   <section class="arch"><h2>Test build: all days</h2><div class="chips" id="chips"></div></section>
 </main>
 <script>
 {
 const ORN=[['🎀',1],['❄️',1],['🍬',1],['⭐',2],['🔔',2],['🧦',2],['🍪',2],['🕯️',3],['🎁',3],['⛄',3],['🦌',4],['🎅',4],['ball:red',2],['ball:gold',3],['ball:blue',1],['ball:green',2]];
-const TOPS=[-4,-3,-2,-1,1,2,3,4],SUBS=[-2,-1,1,2],NOBJ=7;
+const TOPS=[-4,-3,-2,-1,1,2,3,4],SUBS=[-2,-1,1,2],NOBJ=7,MAXSOL=4;
 function rng(seed){let s=Math.abs(seed)%2147483647;if(s<=0)s+=2147483646;const f=()=>(s=s*16807%2147483647)/2147483647;f();f();f();return f}
-// structure: lower bar A hangs from top slot ha (<0), lower bar B from hb (>0); one of them on a long string
-function placementsWithTorque(slots,ws,target,memo,tag){
-  const key=tag+':'+target+':'+ws.slice().sort().join(',');if(memo.has(key))return memo.get(key);
-  const used=Array(slots.length).fill(false);let n=0;
-  (function rec(i,tq){if(i===ws.length){if(tq===target)n++;return}for(let s=0;s<slots.length;s++){if(used[s])continue;used[s]=true;rec(i+1,tq+ws[i]*slots[s]);used[s]=false}})(0,0);
-  memo.set(key,n);return n;
-}
-function countSolutions(T){
-  const memo=new Map(),ws=T.w,n=ws.length,topSlots=TOPS.filter(x=>x!==T.ha&&x!==T.hb);let total=0;
-  for(let code=0;code<3**n;code++){let c=code;const g=[[],[],[]];for(let i=0;i<n;i++){g[c%3].push(ws[i]);c=Math.floor(c/3)}
+// every full solution, as place arrays: place[k] = [bar, x]
+function allSolutions(T){
+  const w=T.w,n=w.length,topSlots=TOPS.filter(x=>x!==T.ha&&x!==T.hb),out=[];
+  const perms=(slots,idx,target)=>{const res=[],used=Array(slots.length).fill(false),cur=[];
+    (function rec(i,tq){if(i===idx.length){if(tq===target)res.push(cur.slice());return}
+      for(let s=0;s<slots.length;s++){if(used[s])continue;used[s]=true;cur.push(slots[s]);rec(i+1,tq+w[idx[i]]*slots[s]);cur.pop();used[s]=false}})(0,0);return res};
+  for(let code=0;code<3**n;code++){let c=code;const g=[[],[],[]];for(let i=0;i<n;i++){g[c%3].push(i);c=Math.floor(c/3)}
     if(g[1].length<2||g[2].length<2||g[1].length>4||g[2].length>4||g[0].length>topSlots.length)continue;
-    const fa=placementsWithTorque(SUBS,g[1],0,memo,'s');if(!fa)continue;const fb=placementsWithTorque(SUBS,g[2],0,memo,'s');if(!fb)continue;
-    const WA=g[1].reduce((a,b)=>a+b,0),WB=g[2].reduce((a,b)=>a+b,0);
-    const ft=placementsWithTorque(topSlots,g[0],-(WA*T.ha+WB*T.hb),memo,'t'+T.ha+T.hb);total+=fa*fb*ft}
-  return total;
+    const pa=perms(SUBS,g[1],0);if(!pa.length)continue;const pb=perms(SUBS,g[2],0);if(!pb.length)continue;
+    const WA=g[1].reduce((s,i)=>s+w[i],0),WB=g[2].reduce((s,i)=>s+w[i],0);
+    const pt=perms(topSlots,g[0],-(WA*T.ha+WB*T.hb));if(!pt.length)continue;
+    for(const A of pa)for(const B of pb)for(const P of pt){const pl=Array(n);g[1].forEach((k,j)=>pl[k]=['a',A[j]]);g[2].forEach((k,j)=>pl[k]=['b',B[j]]);g[0].forEach((k,j)=>pl[k]=['t',P[j]]);out.push(pl)}}
+  return out;
 }
+// the same arrangement with equal weights swapped counts once
+const pattern=(T,pl)=>pl.map((p,k)=>p[0]+p[1]+':'+T.w[k]).sort().join(' ');
+// a lower branch is "free" if it is just two equal weights at mirrored hooks
+function trivialBranch(T,pl,bar){const ks=pl.map((p,k)=>p[0]===bar?k:-1).filter(k=>k>=0);return ks.length===2&&T.w[ks[0]]===T.w[ks[1]]&&pl[ks[0]][1]===-pl[ks[1]][1]}
+function torques(T,place){const tq={t:0,a:0,b:0},W={a:0,b:0};place.forEach((p,k)=>{if(!p)return;tq[p[0]]+=T.w[k]*p[1];if(p[0]!=='t')W[p[0]]+=T.w[k]});tq.t+=W.a*T.ha+W.b*T.hb;return tq}
 function makeTree(n){
-  for(let a=0;a<300;a++){const r=rng(n*6007+a*131+11),pool=ORN.map((o,i)=>i);
+  for(let a=0;a<400;a++){const r=rng(n*6007+a*131+11),pool=ORN.map((o,i)=>i);
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-    const objs=[];let balls=0;for(const i of pool){const b=ORN[i][0].startsWith('ball:');if(b&&balls>=2)continue;if(b)balls++;objs.push(ORN[i]);if(objs.length===NOBJ)break}
-    if(!balls)continue;
+    const objs=[];let balls=0;for(const i of pool){const b=ORN[i][0].startsWith('ball:');if(b&&balls>=1)continue;if(b)balls++;objs.push(ORN[i]);if(objs.length===NOBJ-1)break}
+    const mw=1+Math.floor(r()*4);objs.splice(Math.floor(r()*NOBJ),0,['mystery',mw]);const mk=objs.findIndex(o=>o[0]==='mystery');
     const ha=[-3,-2][Math.floor(r()*2)],hb=[2,3][Math.floor(r()*2)],longB=r()<.5;
-    const T={objs,w:objs.map(o=>o[1]),ha,hb,longB};const sol=countSolutions(T);
-    if(sol>0)return Object.assign(T,{solutions:sol})}
+    const T={objs,w:objs.map(o=>o[1]),ha,hb,longB,mk};
+    const sols=allSolutions(T);if(!sols.length)continue;
+    // try a few pin choices taken from one real solution
+    for(let tries=0;tries<12;tries++){const base=sols[Math.floor(r()*sols.length)],npin=r()<.5?1:2,cand=objs.map((o,k)=>k).filter(k=>k!==mk);
+      const pins=[];while(pins.length<npin){const k=cand[Math.floor(r()*cand.length)];if(!pins.includes(k))pins.push(k)}
+      const start=objs.map((o,k)=>pins.includes(k)?base[k]:null),tq=torques(T,start);
+      if(tq.t===0&&tq.a===0&&tq.b===0)continue;// must start visibly unbalanced
+      const left=sols.filter(pl=>pins.every(k=>pl[k][0]===base[k][0]&&pl[k][1]===base[k][1]));
+      const pats=new Map();left.forEach(pl=>pats.set(pattern(T,pl),pl));
+      if(pats.size>MAXSOL)continue;
+      if([...pats.values()].some(pl=>trivialBranch(T,pl,'a')&&trivialBranch(T,pl,'b')))continue;
+      return Object.assign(T,{pins,start,solutions:pats.size,example:base})}
+  }
   return null;
 }
 // place[k] = ['t',x] | ['a',x] | ['b',x] | null
-function barState(T,place){const st={t:{tq:0,l:0,r:0,n:0},a:{tq:0,l:0,r:0,n:0,W:0},b:{tq:0,l:0,r:0,n:0,W:0}};
-  place.forEach((p,k)=>{if(!p)return;const s=st[p[0]],w=T.w[k],x=p[1];s.tq+=w*x;s.n++;if(x<0)s.l+=w*-x;else s.r+=w*x;if(p[0]!=='t')s.W+=w});
-  for(const [bar,h] of [['a',T.ha],['b',T.hb]]){const W=st[bar].W;st.t.tq+=W*h;if(h<0)st.t.l+=W*-h;else st.t.r+=W*h}
+// l / r are the known pulls on each side; ml / mr mark a side that also carries the mystery (shown as "?")
+function barState(T,place){const st={};for(const b of ['t','a','b'])st[b]={tq:0,l:0,r:0,ml:false,mr:false,n:0,W:0,M:false};
+  place.forEach((p,k)=>{if(!p)return;const s=st[p[0]],w=T.w[k],x=p[1],m=k===T.mk;s.tq+=w*x;s.n++;
+    if(x<0){if(m)s.ml=true;else s.l+=w*-x}else{if(m)s.mr=true;else s.r+=w*x}
+    if(p[0]!=='t'){if(m)s.M=true;else s.W+=w}});
+  for(const [bar,h] of [['a',T.ha],['b',T.hb]]){const s=st[bar];st.t.tq+=(s.W+(s.M?T.w[T.mk]:0))*h;
+    if(h<0){st.t.l+=s.W*-h;if(s.M)st.t.ml=true}else{st.t.r+=s.W*h;if(s.M)st.t.mr=true}}
   return st}
+const fmtSide=(k,m)=>m?(k?k+'+?':'?'):String(k);
 function solved(T,place){if(!place.every(Boolean))return false;const s=barState(T,place);return s.t.tq===0&&s.a.tq===0&&s.b.tq===0&&s.a.n>=2&&s.b.n>=2}
 const $=id=>document.getElementById(id);
-const START=new Date(2026,11,11),DAY=864e5,KEY='xt-v2';
+const START=new Date(2026,11,11),DAY=864e5,KEY='xt-v3';
 const RING=['#c0392b','#1e7a46','#d4a017','#2b6cb0','#b83280'];
 const LIGHTS=['#ff5a5a','#ffd23f','#5ab0ff','#7dff8a','#ff7ad9'];
 const todayN=()=>{const d=new Date();return Math.max(0,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-START)/DAY))};
 let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-const TODAY=todayN();let S,ang={t:0,a:0,b:0},vel={t:0,a:0,b:0},raf=null,tick=0,winT=0;
+const TODAY=todayN();let S,ang={t:0,a:0,b:0},vel={t:0,a:0,b:0},raf=null,tick=0,winT=0,wonTick=0;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // static scenery, built once
 const SNOW=Array.from({length:70},(_,i)=>{const r=rng(i*7919+104729);return[r()*400,r()*430,6+r()*12,.7+r()*1.6]});
@@ -159,20 +179,21 @@ function frame(){// window frame, mullions, frost and gathered snow, drawn over 
   return h;
 }
 const FRAME=frame();
+const startPlace=T=>T.start.map(p=>p?p.slice():null);
 function init(n){
-  const T=makeTree(n);S={n,T,place:T.objs.map(()=>null),sel:null,moves:0,won:false};
-  const r=store[n];if(r){S.place=r.place;S.moves=r.moves;S.won=r.won}
-  ang={t:0,a:0,b:0};vel={t:0,a:0,b:0};winT=S.won?1:0;
+  const T=makeTree(n);S={n,T,place:startPlace(T),sel:null,moves:0,won:false,msg:''};
+  const r=store[n];if(r&&Array.isArray(r.place)&&r.place.length===T.objs.length){S.place=r.place;T.pins.forEach(k=>S.place[k]=T.start[k].slice());S.moves=r.moves|0;S.won=!!r.won}
+  ang={t:0,a:0,b:0};vel={t:0,a:0,b:0};winT=S.won?1:0;wonTick=tick;
   const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   render();loop();
 }
-const PT=[200,78],SPT=34,SPS=26,SHORT=100,LONG=206;
+const PT=[200,78],SPT=34,SPS=26,SHORT=126,LONG=206;// short string leaves room for the readout pill above the lower branch
 const ANCH=[[200,104],[166,168],[236,162],[136,232],[264,226],[176,296],[252,300]];
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const glideE=()=>ease((winT-.2)/.8);
 const BALL_EMOJI={red:'🔴',gold:'🟡',blue:'🔵',green:'🟢'};
 const isBall=o=>o[0].startsWith('ball:'),ballCol=o=>o[0].slice(5);
-const DEFS2='<defs>'+['red,#ff9a90,#b3261e','gold,#fff2a8,#c99a0b','blue,#a8d4ff,#1f5fbf','green,#a8f0b8,#1e7a46'].map(c=>{const [n,l,d]=c.split(',');return '<radialGradient id="b-'+n+'" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="'+l+'"/><stop offset=".55" stop-color="'+d+'"/><stop offset="1" stop-color="#111" stop-opacity=".9"/></radialGradient>'}).join('')+
+const DEFS2='<defs>'+['red,#ff9a90,#b3261e','gold,#fff2a8,#c99a0b','blue,#a8d4ff,#1f5fbf','green,#a8f0b8,#1e7a46','silver,#ffffff,#8f9bb0'].map(c=>{const [n,l,d]=c.split(',');return '<radialGradient id="b-'+n+'" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="'+l+'"/><stop offset=".55" stop-color="'+d+'"/><stop offset="1" stop-color="#111" stop-opacity=".9"/></radialGradient>'}).join('')+
  '<linearGradient id="tier" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa368"/><stop offset=".45" stop-color="#2a7a47"/><stop offset="1" stop-color="#0f3d22"/></linearGradient>'+
  '<linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a3e"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>'+
  '<radialGradient id="lglow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
@@ -200,13 +221,45 @@ function treeLayer(a){
 function star(cx,cy,r){let pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;pts.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return '<polygon points="'+pts.join(' ')+'" fill="#ffd23f" stroke="#c99a0b" stroke-width="1.5"/>'}
 function badge(x,y,w){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="8.5" fill="#fff" stroke="#2a1d17" stroke-width="1.2"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11.5" font-weight="700" text-anchor="middle" fill="#b3261e" font-family="Fredoka,Inter,sans-serif">'+w+'</text>'}
 function ballSvg(col,cx,cy,r){return '<rect x="'+(cx-r*.28).toFixed(1)+'" y="'+(cy-r-r*.32).toFixed(1)+'" width="'+(r*.56).toFixed(1)+'" height="'+(r*.36).toFixed(1)+'" rx="2" fill="#d4a017" stroke="#9a7208" stroke-width="1"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="url(#b-'+col+')"/><ellipse cx="'+(cx-r*.35).toFixed(1)+'" cy="'+(cy-r*.4).toFixed(1)+'" rx="'+(r*.28).toFixed(1)+'" ry="'+(r*.16).toFixed(1)+'" fill="#fff" opacity=".75" transform="rotate(-30 '+(cx-r*.35).toFixed(1)+' '+(cy-r*.4).toFixed(1)+')"/>'}
-function objSvg(k,x,hy,str){const T=S.T,o=T.objs[k],w=T.w[k],sz0=20+w*6,cy0=hy+str+sz0*.5+2,e=S.won?glideE():0,a=ANCH[k%ANCH.length];
-  const sz=sz0*(1-.18*e),X=x+(a[0]-x)*e,cy=cy0+(a[1]-cy0)*e,fade=(1-e).toFixed(2);
-  return '<g class="obj" data-o="'+k+'"><line x1="'+x+'" y1="'+hy+'" x2="'+x+'" y2="'+(cy0-sz0*.42)+'" stroke="#d4a017" stroke-width="1.2" opacity="'+fade+'"/>'+(isBall(o)?ballSvg(ballCol(o),X,cy,sz*.4):'<text x="'+X.toFixed(1)+'" y="'+(cy+sz*.35).toFixed(1)+'" font-size="'+sz.toFixed(1)+'" text-anchor="middle" class="em">'+o[0]+'</text>')+'<g opacity="'+fade+'">'+badge(X+sz*.36,cy+sz*.3,w)+'</g>'+(S.won?'':'<rect x="'+(x-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(str+sz+6)+'" fill="transparent"/>')+'</g>'}
+const isMyst=o=>o[0]==='mystery';
+// the mystery is always drawn at a middle size, so its size gives nothing away
+const sizeW=o=>isMyst(o)?2.5:o[1];
+function mystSvg(cx,cy,r,label){return ballSvg('silver',cx,cy,r)+'<text x="'+cx.toFixed(1)+'" y="'+(cy+r*.38).toFixed(1)+'" font-size="'+(r*1.05).toFixed(1)+'" font-weight="700" text-anchor="middle" fill="#3b2a6b" font-family="Fredoka,Inter,sans-serif">'+label+'</text>'}
+function bow(x,y){// red ribbon bow on a pinned ornament's hook
+  return '<g><path d="M'+x+' '+y+' l-9 -5 l0 10 Z M'+x+' '+y+' l9 -5 l0 10 Z" fill="#c0392b" stroke="#7a1a12" stroke-width="1"/><path d="M'+x+' '+y+' l-5 9 M'+x+' '+y+' l5 9" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#e74c3c" stroke="#7a1a12" stroke-width="1"/></g>'}
+// win close-up: tree zoom ZT pushes the bottom tier past the window's lower edge, so the trunk and its shadow are out of view
+const ZT=.32,ZB=.08;
+const zoomG=(z,ox,oy)=>'<g transform="translate('+ox+' '+oy+') scale('+z.toFixed(4)+') translate('+(-ox)+' '+(-oy)+')">';
+const treePt=(a,z)=>[200+(a[0]-200)*z,20+(a[1]-20)*z];
+// after the win: Santa's sleigh and four reindeer cross the sky in silhouette, passing in front of the moon, every ~20 s
+function sleigh(){if(!S.won||reduce)return'';const p=((tick-wonTick-110)%1200)/420;if(tick-wonTick<110||p<0||p>1)return'';
+  const x=440-p*580,y=70+Math.sin(p*Math.PI*2)*6,c='#060a18';let g='<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale(.9)">';
+  for(let j=1;j<=9;j++)g+='<circle cx="'+(118+j*8)+'" cy="'+(3+Math.sin(tick*.2+j)*2).toFixed(1)+'" r="'+(1.5-j*.1).toFixed(2)+'" fill="#ffe9a8" opacity="'+((1-j/10)*.85).toFixed(2)+'"/>';
+  g+='<path d="M8 -1 L84 -3" stroke="'+c+'" stroke-width="1"/>';
+  for(let i=0;i<4;i++){const bx=8+i*18,gl=Math.sin(tick*.32+i*1.3)*2.4;
+    g+='<ellipse cx="'+bx+'" cy="0" rx="7" ry="3.2" fill="'+c+'"/><path d="M'+(bx-5)+' -1 L'+(bx-8)+' -5" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+(bx-8.5)+'" cy="-5.5" r="2.2" fill="'+c+'"/>'+
+      '<path d="M'+(bx-8)+' -7 l-1 -4 m1 4 l2 -4 m-2.5 1 l-2 -1" stroke="'+c+'" stroke-width="1" fill="none"/>'+
+      '<path d="M'+(bx-4)+' 2 l'+(-2+gl).toFixed(1)+' 5 M'+(bx-2)+' 2 l'+(1-gl).toFixed(1)+' 5 M'+(bx+3)+' 2 l'+(-1-gl).toFixed(1)+' 5 M'+(bx+5)+' 2 l'+(2+gl).toFixed(1)+' 5" stroke="'+c+'" stroke-width="1.3" stroke-linecap="round"/>'}
+  g+='<path d="M82 8 L114 8 Q120 8 118 3" stroke="'+c+'" stroke-width="1.6" fill="none"/><path d="M80 4 L110 4 L115 -7 L105 -5 L85 -5 Z" fill="'+c+'"/>'+
+     '<circle cx="107" cy="-9" r="4.5" fill="'+c+'"/><circle cx="97" cy="-9" r="4.6" fill="'+c+'"/><circle cx="96.5" cy="-15.5" r="2.6" fill="'+c+'"/><path d="M94 -17 L99 -17 L101 -22 Z" fill="'+c+'"/><path d="M93 -9 L86 -5" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round"/>';
+  return g+'</g>'}
+function objSvg(k,x,hy,str){const T=S.T,o=T.objs[k],w=T.w[k],sz0=20+sizeW(o)*6,cy0=hy+str+sz0*.5+2,e=S.won?glideE():0,a=treePt(ANCH[k%ANCH.length],1+ZT*e),pin=T.pins.includes(k);
+  const sz=sz0*(1-.18*e)*(1+ZT*e),X=x+(a[0]-x)*e,cy=cy0+(a[1]-cy0)*e,fade=(1-e).toFixed(2),lab=isMyst(o)&&!S.won?'?':w;
+  const body=isMyst(o)?mystSvg(X,cy,sz*.4,lab):isBall(o)?ballSvg(ballCol(o),X,cy,sz*.4):'<text x="'+X.toFixed(1)+'" y="'+(cy+sz*.35).toFixed(1)+'" font-size="'+sz.toFixed(1)+'" text-anchor="middle" class="em">'+o[0]+'</text>';
+  return '<g class="obj'+(pin?' pin':'')+'" data-o="'+k+'"><line x1="'+x+'" y1="'+hy+'" x2="'+x+'" y2="'+(cy0-sz0*.42)+'" stroke="#d4a017" stroke-width="1.2" opacity="'+fade+'"/>'+body+'<g opacity="'+fade+'">'+badge(X+sz*.36,cy+sz*.3,lab)+(pin?bow(x,hy):'')+'</g>'+(S.won?'':'<rect x="'+(x-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(str+sz+6)+'" fill="transparent"/>')+'</g>'}
+// live readout drawn in the window, just above each branch's hanging point (nothing ever hangs there)
+function pill(cx,cy,s,lower){if(lower&&s.n===0)return'';
+  const L=fmtSide(s.l,s.ml),R=fmtSide(s.r,s.mr),lvl=s.tq===0&&(!lower||s.n>=2),cw=6.4,wd=(L.length+R.length)*cw+34;
+  const col=side=>lvl?'#fff':((side<0&&s.tq<0)||(side>0&&s.tq>0)?'#b3261e':'#2a1d17'),fw=side=>!lvl&&((side<0&&s.tq<0)||(side>0&&s.tq>0))?800:600;
+  const mid=lvl?'✓':(lower&&s.n<2&&s.tq===0?'·':'|');
+  return '<g pointer-events="none"><rect x="'+(cx-wd/2).toFixed(1)+'" y="'+(cy-10).toFixed(1)+'" width="'+wd.toFixed(1)+'" height="19" rx="9.5" fill="'+(lvl?'#1f8a4c':'#fdf6e3')+'" stroke="'+(lvl?'#0f5c30':'#d4a017')+'" stroke-width="1.3" opacity=".96"/>'+
+    '<text x="'+(cx-9).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12" font-weight="'+fw(-1)+'" text-anchor="end" fill="'+col(-1)+'" font-family="Fredoka,Inter,sans-serif">'+L+'</text>'+
+    '<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+(lvl?'#fff':'#b39b6a')+'" font-family="Inter,sans-serif">'+mid+'</text>'+
+    '<text x="'+(cx+9).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12" font-weight="'+fw(1)+'" text-anchor="start" fill="'+col(1)+'" font-family="Fredoka,Inter,sans-serif">'+R+'</text></g>'}
 function draw(){
   const T=S.T,occ={};S.place.forEach((p,k)=>{if(p)occ[p[0]+':'+p[1]]=k});const tgt=S.sel!==null&&!S.won;
-  let h=DEFS2+SCENE;SNOW.forEach((f,i)=>{const y=(f[1]+tick*.02*f[2])%440-6,x=f[0]+Math.sin(tick*.008+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
-  h+=FRAME+treeLayer(Math.min(1,winT*1.6));
+  const ze=S.won?glideE():0;let h=DEFS2+zoomG(1+ZB*ze,200,170)+SCENE;SNOW.forEach((f,i)=>{const y=(f[1]+tick*.02*f[2])%440-6,x=f[0]+Math.sin(tick*.008+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
+  h+=sleigh()+FRAME+'</g>'+zoomG(1+ZT*ze,200,20)+treeLayer(Math.min(1,winT*1.6))+'</g>';
   const ha=slotPt('t',T.ha),hb=slotPt('t',T.hb),pa=pivot('a'),pb=pivot('b');
   const mob=S.won?(1-glideE()):1;h+='<g opacity="'+mob.toFixed(2)+'">';
   h+='<line x1="'+PT[0]+'" y1="0" x2="'+PT[0]+'" y2="'+PT[1]+'" stroke="#d4a017" stroke-width="1.5"/>';
@@ -220,29 +273,36 @@ function draw(){
     if(k!==undefined)h+=objSvg(k,q[0],hy,str);
     else if(!S.won)h+='<g class="hook" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="15" fill="transparent"/><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="4.5" fill="#fdf6e3" stroke="#d4a017" stroke-width="2"/>'+(tgt?'<circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="10" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 3"/>':'')+'</g>'});
   hooks('t',TOPS);hooks('a',SUBS);hooks('b',SUBS);
+  if(!S.won){const st=barState(T,S.place);h+=pill(PT[0],PT[1]-36,st.t,false)+pill(pa[0],pa[1]-32,st.a,true)+pill(pb[0],pb[1]-32,st.b,true)}
   $('svg').innerHTML=h;
 }
 function loop(){cancelAnimationFrame(raf);
-  const step=()=>{const st=barState(S.T,S.place),tg={t:Math.max(-.35,Math.min(.35,st.t.tq*.012)),a:Math.max(-.5,Math.min(.5,st.a.tq*.07)),b:Math.max(-.5,Math.min(.5,st.b.tq*.07))};
+  // a branch carrying the mystery tilts by a fixed amount, so the angle shows only which side is heavier, never by how much
+  const tilt=(s,gain,lim,fixed)=>(s.ml||s.mr)?Math.sign(s.tq)*fixed:Math.max(-lim,Math.min(lim,s.tq*gain));
+  const step=()=>{const st=barState(S.T,S.place),tg={t:tilt(st.t,.012,.35,.16),a:tilt(st.a,.07,.5,.26),b:tilt(st.b,.07,.5,.26)};
     for(const k of ['t','a','b']){if(reduce){ang[k]=tg[k]}else{vel[k]+=(tg[k]-ang[k])*.035;vel[k]*=.9;ang[k]+=vel[k]}}
     if(S.won&&winT<1)winT=reduce?1:Math.min(1,winT+.009);tick++;draw();raf=requestAnimationFrame(step)};step()}
 function render(){
   const T=S.T,free=T.objs.map((o,k)=>k).filter(k=>!S.place[k]);
-  $('tray').innerHTML=free.length?free.map(k=>{const o=T.objs[k],w=T.w[k];return '<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="Ornament, weight '+w+'">'+(isBall(o)?'<svg width="'+(22+w*6)+'" height="'+(22+w*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+ballSvg(ballCol(o),0,0,17).replace(/url\(#b-/,'url(#tb-')+'</svg>':'<span class="em" style="font-size:'+(20+w*5)+'px;line-height:1">'+o[0]+'</span>')+'<b class="wb">'+w+'</b></button>'}).join(''):'<span class="hint" style="margin:0">All seven ornaments are hung.</span>';
-  const st=barState(T,S.place),line=(nm,s,lower)=>'<div>'+nm+': left <b>'+s.l+'</b> · right <b>'+s.r+'</b> · '+(lower&&s.n<2?'needs 2+ ornaments':(s.tq===0?'<b class="ok">level ✓</b>':'tilting'))+'</div>';
-  $('read').innerHTML=line('Top branch (includes the weight of both lower branches)',st.t,false)+line('Left branch',st.a,true)+line('Right branch',st.b,true);
-  $('hint').textContent=S.won?'Merry Christmas! 🎄':S.sel!==null?'Now tap an empty hook (dashed ring).':free.length?'Tap an ornament, then a hook.':'Everything is hung, but not every branch is level yet.';
+  $('tray').innerHTML=free.length?free.map(k=>{const o=T.objs[k],w=T.w[k],sw=sizeW(o),m=isMyst(o);
+    const pic=m?'<svg width="'+(22+sw*6)+'" height="'+(22+sw*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+mystSvg(0,0,17,'?').replace(/url\(#b-/,'url(#tb-')+'</svg>':isBall(o)?'<svg width="'+(22+w*6)+'" height="'+(22+w*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+ballSvg(ballCol(o),0,0,17).replace(/url\(#b-/,'url(#tb-')+'</svg>':'<span class="em" style="font-size:'+(20+w*5)+'px;line-height:1">'+o[0]+'</span>';
+    return '<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="'+(m?'Mystery bauble, weight unknown':'Ornament, weight '+w)+'">'+pic+'<b class="wb">'+(m?'?':w)+'</b></button>'}).join(''):'<span class="hint" style="margin:0">All seven ornaments are hung.</span>';
+  const st=barState(T,S.place),line=(nm,s,lower)=>'<div>'+nm+': left <b>'+fmtSide(s.l,s.ml)+'</b> · right <b>'+fmtSide(s.r,s.mr)+'</b> · '+(lower&&s.n<2?'needs 2+ ornaments':(s.tq===0?'<b class="ok">level ✓</b>':'heavier on the '+(s.tq<0?'left':'right')))+'</div>';
+  $('read').innerHTML=line('Top branch',st.t,false)+line('Left branch',st.a,true)+line('Right branch',st.b,true);
+  $('hint').textContent=S.won?'Merry Christmas! 🎄':S.msg?S.msg:S.sel!==null?(isMyst(T.objs[S.sel])?'Hang the mystery bauble and watch which way the branch tips.':'Now tap an empty hook (dashed ring).'):free.length?'Tap an ornament, then a hook.':'Everything is hung, but not every branch is level yet.';
   $('moves').textContent=S.moves;$('reset').disabled=S.won;
-  $('win').innerHTML=S.won?'<div class="winbox"><h2>The tree is lit! ✨</h2><p>All three branches balanced in '+S.moves+' moves.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  $('win').innerHTML=S.won?'<div class="winbox"><h2>The tree is lit! ✨</h2><p>All three branches balanced in '+S.moves+' moves. The mystery bauble weighed <b>'+T.w[T.mk]+'</b>.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
   let ch='';for(let i=0;i<=Math.max(13,TODAY);i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
 }
-const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nLit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('');
-function after(){if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0}store[S.n]={place:S.place,moves:S.moves,won:S.won};save();render()}
-$('svg').addEventListener('pointerdown',e=>{if(S.won)return;
-  const o=e.target.closest('.obj');if(o){e.preventDefault();const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
+// the share never reveals the mystery's weight: everyone gets the same puzzle today
+const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nCracked the ❔ and lit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isMyst(o)?'❔':isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('');
+function after(){if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0;wonTick=tick}store[S.n]={place:S.place,moves:S.moves,won:S.won};save();render()}
+$('svg').addEventListener('pointerdown',e=>{if(S.won)return;S.msg='';
+  const o=e.target.closest('.obj');if(o){e.preventDefault();if(o.classList.contains('pin')){S.msg='That one is tied on with a bow and stays put.';render();return}const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
   const hk=e.target.closest('.hook');if(hk&&S.sel!==null){e.preventDefault();S.place[S.sel]=[hk.dataset.b,+hk.dataset.x];S.sel=null;S.moves++;after()}});
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
-$('reset').addEventListener('click',()=>{if(S.won)return;S.place=S.T.objs.map(()=>null);S.sel=null;after()});
+$('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;S.msg='';const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
+// moves keep counting after a reset, so taking things down can't be used to dodge the count
+$('reset').addEventListener('click',()=>{if(S.won)return;S.place=startPlace(S.T);S.sel=null;S.msg='';after()});
 $('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
 init(TODAY);
