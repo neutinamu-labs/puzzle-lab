@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="day"><b id="dayNum">#1</b><span id="dayDate"></span></div>
 </div></header>
 <main class="wrap">
-  <p class="goal"><b>Goal:</b> hang the rest of the ornaments so <b>all three branches are level</b>, with <b>at least two ornaments on each lower branch</b>. Ornaments tied on with a <b>red bow</b> are already hung and stay put. The <b>silver ❔ bauble</b> has a secret weight (1 to 4): hang it and watch which way the branch tips. A side's pull is <b>weight × distance</b>, and each lower branch pulls on the top branch with its <b>total weight</b>. The little numbers above each branch show its left and right pull.</p>
+  <p class="goal"><b>Goal:</b> hang the rest of the ornaments so <b>all three branches are level</b>, with <b>at least two ornaments on each lower branch</b>. Ornaments tied on with a <b>red bow</b> are already hung and stay put. The <b>silver ❔ bauble</b> has a secret weight (1 to 4): hang it and watch which way the branch tips. As soon as the tips prove its weight, it flips to show it. A side's pull is <b>weight × distance</b>, and each lower branch pulls on the top branch with its <b>total weight</b>. The little numbers above each branch show its left and right pull.</p>
   <div class="win-dow"><svg id="svg" viewBox="0 0 400 430" role="img" aria-label="A frosty window with a tree-shaped mobile"></svg></div>
 
 <style>
@@ -82,7 +82,7 @@ pre{margin:10px 0 0;padding:12px;background:var(--bg);border:1px solid var(--edg
     <li>Tap an ornament, then tap an empty hook (the dashed rings) to hang it. Tap a hanging ornament to take it back down.</li>
     <li>Ornaments with a red bow start on the mobile and can't be moved, so today's mobile begins tipped over.</li>
     <li>Each ornament shows its weight. On each branch, add up weight × distance on the left and on the right; they must match. The label above each branch adds it up for you (heavier side in red, green ✓ when level).</li>
-    <li>The silver ❔ bauble's weight is secret. Its side shows as "?", and a branch carrying it tips the same amount whichever way it's heavier, so you can only tell <i>which</i> side is heavier. Work out what it weighs from how the branches tip.</li>
+    <li>The silver ❔ bauble's weight is secret. On the labels it shows as "?" with how many times it counts — "2?" means its weight × 2 — and a branch carrying it tips the same amount whichever way it's heavier, so you only learn <i>which</i> side is heavier. Every tip rules some weights out; the moment only one is possible (or a branch balances), the ❔ flips to show its number.</li>
     <li>The two lower branches hang from the top branch: on the top branch, each counts as its total weight at the hook it hangs from.</li>
     <li>Each lower branch needs at least two ornaments, and all seven must be hung. Solve it and the mobile turns into a lit Christmas tree, and you find out what the ❔ weighed.</li>
   </ol></details>
@@ -135,14 +135,23 @@ function makeTree(n){
 }
 // place[k] = ['t',x] | ['a',x] | ['b',x] | null
 // l / r are the known pulls on each side; ml / mr mark a side that also carries the mystery (shown as "?")
-function barState(T,place){const st={};for(const b of ['t','a','b'])st[b]={tq:0,l:0,r:0,ml:false,mr:false,n:0,W:0,M:false};
-  place.forEach((p,k)=>{if(!p)return;const s=st[p[0]],w=T.w[k],x=p[1],m=k===T.mk;s.tq+=w*x;s.n++;
-    if(x<0){if(m)s.ml=true;else s.l+=w*-x}else{if(m)s.mr=true;else s.r+=w*x}
+// The mystery counts as hidden until the tips have proven its weight (S.cand down to one value).
+// l / r: known pulls per side; ml / mr: the mystery's multiplier on that side (label "2?"); kq + mc*weight = torque.
+const revealed=()=>!!(S&&S.cand&&S.cand.length===1);
+function barState(T,place){const hid=!revealed(),st={};for(const b of ['t','a','b'])st[b]={tq:0,kq:0,mc:0,l:0,r:0,ml:0,mr:0,n:0,W:0,M:false};
+  place.forEach((p,k)=>{if(!p)return;const s=st[p[0]],w=T.w[k],x=p[1],m=hid&&k===T.mk;s.tq+=w*x;s.n++;
+    if(m)s.mc+=x;else s.kq+=w*x;
+    if(x<0){if(m)s.ml=-x;else s.l+=w*-x}else{if(m)s.mr=x;else s.r+=w*x}
     if(p[0]!=='t'){if(m)s.M=true;else s.W+=w}});
-  for(const [bar,h] of [['a',T.ha],['b',T.hb]]){const s=st[bar];st.t.tq+=(s.W+(s.M?T.w[T.mk]:0))*h;
-    if(h<0){st.t.l+=s.W*-h;if(s.M)st.t.ml=true}else{st.t.r+=s.W*h;if(s.M)st.t.mr=true}}
+  for(const [bar,h] of [['a',T.ha],['b',T.hb]]){const s=st[bar];st.t.tq+=(s.W+(s.M?T.w[T.mk]:0))*h;st.t.kq+=s.W*h;if(s.M)st.t.mc+=h;
+    if(h<0){st.t.l+=s.W*-h;if(s.M)st.t.ml=-h}else{st.t.r+=s.W*h;if(s.M)st.t.mr=h}}
   return st}
-const fmtSide=(k,m)=>m?(k?k+'+?':'?'):String(k);
+// "6", "2?", "9+3?" — the number before ? is how many times the mystery's weight counts on that side
+const fmtSide=(k,m)=>m?(k?k+'+':'')+(m>1?m:'')+'?':String(k);
+// every tip or level reading on a branch carrying the mystery rules out weights that would have tipped it differently
+function observe(){if(!S.cand||revealed())return false;const st=barState(S.T,S.place),wt=S.T.w[S.T.mk];
+  for(const b of ['t','a','b']){const s=st[b];if(!s.mc)continue;const seen=Math.sign(s.kq+s.mc*wt);S.cand=S.cand.filter(c=>Math.sign(s.kq+s.mc*c)===seen)}
+  return revealed()}
 function solved(T,place){if(!place.every(Boolean))return false;const s=barState(T,place);return s.t.tq===0&&s.a.tq===0&&s.b.tq===0&&s.a.n>=2&&s.b.n>=2}
 const $=id=>document.getElementById(id);
 const START=new Date(2026,11,11),DAY=864e5,KEY='xt-v3';
@@ -181,8 +190,8 @@ function frame(){// window frame, mullions, frost and gathered snow, drawn over 
 const FRAME=frame();
 const startPlace=T=>T.start.map(p=>p?p.slice():null);
 function init(n){
-  const T=makeTree(n);S={n,T,place:startPlace(T),sel:null,moves:0,won:false,msg:''};
-  const r=store[n];if(r&&Array.isArray(r.place)&&r.place.length===T.objs.length){S.place=r.place;T.pins.forEach(k=>S.place[k]=T.start[k].slice());S.moves=r.moves|0;S.won=!!r.won}
+  const T=makeTree(n);S={n,T,place:startPlace(T),sel:null,moves:0,won:false,msg:'',cand:[1,2,3,4],flipT:-999};
+  const r=store[n];if(r&&Array.isArray(r.place)&&r.place.length===T.objs.length){S.place=r.place;T.pins.forEach(k=>S.place[k]=T.start[k].slice());S.moves=r.moves|0;S.won=!!r.won;if(Array.isArray(r.cand)&&r.cand.length)S.cand=r.cand}
   ang={t:0,a:0,b:0};vel={t:0,a:0,b:0};winT=S.won?1:0;wonTick=tick;
   const d=new Date(START.getFullYear(),START.getMonth(),START.getDate()+n);$('dayNum').textContent='#'+(n+1);$('dayDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   render();loop();
@@ -206,18 +215,64 @@ function branch(bar,half){// a twig with tapered tufts of pine needles, drawn in
   h+='<line x1="'+(-half-4)+'" y1="0" x2="'+(half+4)+'" y2="0" stroke="#5b3a22" stroke-width="3" stroke-linecap="round"/></g>';
   return h;
 }
-function treeLayer(a){
-  if(a<=0)return'';const cx=200;let h='<g opacity="'+a.toFixed(2)+'">';
-  h+='<ellipse cx="'+cx+'" cy="377" rx="105" ry="8" fill="#0b1633" opacity=".18"/><rect x="'+(cx-15)+'" y="330" width="30" height="46" rx="3" fill="url(#trunk)"/>';
-  const tiers=[[40,128,58],[92,196,88],[150,262,118],[208,336,150]];
-  tiers.forEach(([y0,y1,w],i)=>{let d='M'+cx+' '+y0+' L'+(cx+w)+' '+y1;const n=5+i;for(let k=n;k>0;k--){const x0=cx-w+2*w*k/n,x1=cx-w+2*w*(k-1)/n;d+=' Q'+((x0+x1)/2).toFixed(1)+' '+(y1+10)+' '+x1.toFixed(1)+' '+y1}d+=' Z';
-    h+='<path d="'+d+'" fill="url(#tier)"/>';if(i<tiers.length-1)h+='<path d="M'+(cx-w*.9)+' '+(y1-2)+' Q'+cx+' '+(y1+12)+' '+(cx+w*.9)+' '+(y1-2)+' L'+(cx+w*.7)+' '+(y1+6)+' Q'+cx+' '+(y1+18)+' '+(cx-w*.7)+' '+(y1+6)+'Z" fill="#0b2e19" opacity=".35"/>';
-    h+='<path d="M'+cx+' '+(y0+6)+' L'+(cx-w*.55)+' '+(y1-6)+'" stroke="#7fd39a" stroke-width="2" opacity=".25"/>'});
-  let li=0;tiers.forEach(([y0,y1,w])=>{for(let k=0;k<=7;k++){const u=k/7,x=cx-w*.82+w*1.64*u,y=y1-14-Math.sin(u*Math.PI)*-8;const tw=reduce?1:.4+.6*Math.abs(Math.sin(tick*.05+li*1.7)),c=LIGHTS[li%LIGHTS.length];
-    h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5" fill="'+c+'" opacity="'+(.22*tw).toFixed(2)+'"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+c+'" opacity="'+(.6+.4*tw).toFixed(2)+'"/><circle cx="'+(x-.8).toFixed(1)+'" cy="'+(y-.8).toFixed(1)+'" r=".9" fill="#fff" opacity="'+(.7*tw).toFixed(2)+'"/>';li++}});
-  h+='<circle cx="'+cx+'" cy="38" r="'+(28+(reduce?0:Math.sin(tick*.06)*3))+'" fill="url(#glow)"/>'+star(cx,38,17);
-  return h+'</g>';
-}
+// ---- the revealed tree: detailed art built once and kept in the page; only the lights redraw each frame ----
+const TIERS=[[40,128,58],[92,196,88],[150,262,118],[208,336,150]],TCX=200;
+const FROND=['#0a2716','#103a21','#17502e','#1f663b','#2b7f4c','#3f9c60','#5bb877'];
+function tierPath(y0,y1,w,i){let d='M'+TCX+' '+y0+' L'+(TCX+w)+' '+y1;const n=5+i;
+  for(let k=n;k>0;k--){const x0=TCX-w+2*w*k/n,x1=TCX-w+2*w*(k-1)/n;d+=' Q'+((x0+x1)/2).toFixed(1)+' '+(y1+10)+' '+x1.toFixed(1)+' '+y1}return d+' Z'}
+// garland bulbs: two drooping rows per tier, fixed positions
+const LIGHT_PTS=(()=>{const pts=[];TIERS.forEach(([y0,y1,w],ti)=>[.42,.82].forEach((f,ri)=>{const yE=y0+f*(y1-y0),hw=w*f*.88,n=Math.max(4,Math.round(hw*2/15));
+  for(let k=0;k<=n;k++){const u=k/n;pts.push({x:TCX-hw+2*hw*u,y:yE+9*Math.sin(u*Math.PI)-3*(u-.5)*(ri?1:-1),t:ti})}}));return pts})();
+function garlandWires(){let h='';TIERS.forEach(([y0,y1,w])=>[.42,.82].forEach((f,ri)=>{const yE=y0+f*(y1-y0),hw=w*f*.88,s=ri?1:-1;
+  h+='<path d="M'+(TCX-hw).toFixed(1)+' '+(yE+1.5*s).toFixed(1)+' Q'+TCX+' '+(yE+18).toFixed(1)+' '+(TCX+hw).toFixed(1)+' '+(yE-1.5*s).toFixed(1)+'" stroke="#0b1d10" stroke-width=".9" fill="none" opacity=".7"/>'}));return h}
+function star3d(cx,cy,r){let h='';const P=i=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return[cx+rr*Math.cos(a),cy+rr*Math.sin(a)]},f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  for(let i=0;i<10;i+=2){const tip=P(i),l=P((i+9)%10),rt=P(i+1),lit=Math.cos(-Math.PI/2+i*Math.PI/5+2.4)>0;
+    h+='<polygon points="'+f([cx,cy])+' '+f(l)+' '+f(tip)+'" fill="'+(lit?'#fff0a6':'#f2c12e')+'"/><polygon points="'+f([cx,cy])+' '+f(tip)+' '+f(rt)+'" fill="'+(lit?'#f6cf3f':'#c98d0c')+'"/>'}
+  let pts=[];for(let i=0;i<10;i++)pts.push(f(P(i)));return h+'<polygon points="'+pts.join(' ')+'" fill="none" stroke="#a87408" stroke-width="1.1"/><circle cx="'+(cx-r*.2).toFixed(1)+'" cy="'+(cy-r*.25).toFixed(1)+'" r="'+(r*.12).toFixed(1)+'" fill="#fff" opacity=".9"/>'}
+let TREE_ART='';
+function treeArt(){if(TREE_ART)return TREE_ART;const r=rng(77123);let h='';
+  // a warm haze clipped to the tree, so the lights seem to fill it
+  h+='<defs><clipPath id="tClip">'+TIERS.map(([y0,y1,w],i)=>'<path d="'+tierPath(y0,y1,w,i)+'"/>').join('')+'</clipPath></defs>';
+  h+='<rect x="'+(TCX-15)+'" y="330" width="30" height="46" rx="3" fill="url(#trunk)"/>';
+  for(let i=TIERS.length-1;i>=0;i--){const [y0,y1,w]=TIERS[i];
+    h+='<path d="'+tierPath(y0,y1,w,i)+'" fill="url(#tShade)"/>';
+    // fronds: drooping sprays of needles, lit from the upper left, darker inside and on the right
+    const buckets=FROND.map(()=>''),snow=[];
+    for(let y=y0+7;y<=y1+3;y+=6.5){const hw=w*(y-y0)/(y1-y0)+3,depth=(y-y0)/(y1-y0);
+      for(let x=TCX-hw+r()*5;x<=TCX+hw;x+=7+r()*3){const side=x<TCX?-1:1,edge=Math.abs(x-TCX)/Math.max(hw,1),L=9+r()*7;
+        const dx=side*L*(.35+.5*edge),dy=L*(.45+.25*r());
+        let lv=.9+1.5*(-(x-TCX)/w)+2.3*edge*edge+2.0*depth+(r()-.5)*1.4;lv=Math.max(0,Math.min(FROND.length-1,Math.round(lv)));
+        const X=x.toFixed(1),Y=y.toFixed(1),q=(a,b)=>' M'+X+' '+Y+' q'+(a*.5).toFixed(1)+' '+(b*.2).toFixed(1)+' '+a.toFixed(1)+' '+b.toFixed(1);
+        buckets[lv]+=q(dx,dy)+q(dx*.55,dy*1.25)+q(dx*1.15,dy*.45)+q(-dx*.3,dy*1.1);
+        if(edge>.55&&depth>.35&&r()<.22)snow.push([x+dx*.8,y+dy*.55,1.6+r()*1.2,x<TCX?.95:.7])}}
+    buckets.forEach((d,k)=>{if(d)h+='<path d="'+d+'" stroke="'+FROND[k]+'" stroke-width="'+(k<2?2.6:1.9)+'" stroke-linecap="round" fill="none"/>'});
+    snow.forEach(s=>{const[x,y,q,o]=s;h+='<g fill="#f6f9ff" opacity="'+o+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+q.toFixed(1)+'"/><circle cx="'+(x+q*.9).toFixed(1)+'" cy="'+(y+q*.3).toFixed(1)+'" r="'+(q*.75).toFixed(1)+'"/><circle cx="'+(x-q*.8).toFixed(1)+'" cy="'+(y+q*.35).toFixed(1)+'" r="'+(q*.6).toFixed(1)+'"/></g>'});
+    // the skirt of the tier above casts a shadow onto this one
+    if(i>0){const [,py1,pw]=TIERS[i-1];h+='<path d="M'+(TCX-pw*.95)+' '+(py1-2)+' Q'+TCX+' '+(py1+14)+' '+(TCX+pw*.95)+' '+(py1-2)+' L'+(TCX+pw*.75)+' '+(py1+10)+' Q'+TCX+' '+(py1+24)+' '+(TCX-pw*.75)+' '+(py1+10)+'Z" fill="#020c05" opacity=".62"/>'}}
+  h+=garlandWires();
+  h+='<rect x="40" y="20" width="320" height="330" fill="url(#tWarm)" clip-path="url(#tClip)"/>';
+  h+=star3d(TCX,38,18);
+  return TREE_ART=h}
+function treeImage(){const trunkG='<linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a3e"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="860" viewBox="0 0 400 430"><defs>'+trunkG+TREE_DEFS+'</defs>'+treeArt()+'</svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+// Drawing ~400 needle sprays every frame halves the frame rate, so the tree is turned into a bitmap once, ahead of the win,
+// sized for the zoomed close-up on this screen. If that fails (or isn't ready yet), the vector image is used instead.
+let TREE_PNG=null;
+function prepTree(){try{const src=treeImage(),im=new Image();im.onload=()=>{try{const k=Math.min(4,(window.devicePixelRatio||1)*1.4),c=document.createElement('canvas');c.width=Math.round(400*k);c.height=Math.round(430*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);TREE_PNG=c.toDataURL('image/png');const a=$('trArt');if(a&&a.firstChild)a.innerHTML=treeTag()}catch(e){}};im.src=src}catch(e){}}
+const treeTag=()=>'<image href="'+(TREE_PNG||treeImage())+'" x="0" y="0" width="400" height="430"/>';
+const TREE_DEFS='<linearGradient id="tShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6238"/><stop offset=".55" stop-color="#123d23"/><stop offset="1" stop-color="#071c0f"/></linearGradient>'+
+  '<radialGradient id="tWarm" cx=".45" cy=".6" r=".55"><stop offset="0" stop-color="#ffcf70" stop-opacity=".26"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="oShadow"><stop offset="0" stop-color="#020d06" stop-opacity=".8"/><stop offset="1" stop-color="#020d06" stop-opacity="0"/></radialGradient>'+
+  LIGHTS.map((c,i)=>'<radialGradient id="lg'+i+'"><stop offset="0" stop-color="'+c+'" stop-opacity=".9"/><stop offset=".35" stop-color="'+c+'" stop-opacity=".35"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>').join('');
+function treeLights(){let h='<circle cx="'+TCX+'" cy="38" r="'+(30+(reduce?0:Math.sin(tick*.06)*3)).toFixed(1)+'" fill="url(#glow)"/>';
+  LIGHT_PTS.forEach((p,i)=>{const tw=reduce?1:.55+.45*Math.abs(Math.sin(tick*.045+i*1.7)),ci=i%LIGHTS.length,c=LIGHTS[ci],x=p.x.toFixed(1),y=p.y.toFixed(1);
+    h+='<circle cx="'+x+'" cy="'+y+'" r="'+(10+4*tw).toFixed(1)+'" fill="url(#lg'+ci+')" opacity="'+(.5*tw).toFixed(2)+'"/>'+
+       '<rect x="'+(p.x-1.1).toFixed(1)+'" y="'+(p.y-4.4).toFixed(1)+'" width="2.2" height="1.8" fill="#2a2a2a"/>'+
+       '<ellipse cx="'+x+'" cy="'+(p.y-.6).toFixed(1)+'" rx="2.2" ry="3" fill="'+c+'" opacity="'+(.75+.25*tw).toFixed(2)+'"/>'+
+       '<circle cx="'+(p.x-.7).toFixed(1)+'" cy="'+(p.y-1.6).toFixed(1)+'" r=".8" fill="#fff" opacity="'+(.85*tw).toFixed(2)+'"/>'});
+  return h}
 function star(cx,cy,r){let pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;pts.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return '<polygon points="'+pts.join(' ')+'" fill="#ffd23f" stroke="#c99a0b" stroke-width="1.5"/>'}
 function badge(x,y,w){return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="8.5" fill="#fff" stroke="#2a1d17" stroke-width="1.2"/><text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11.5" font-weight="700" text-anchor="middle" fill="#b3261e" font-family="Fredoka,Inter,sans-serif">'+w+'</text>'}
 function ballSvg(col,cx,cy,r){return '<rect x="'+(cx-r*.28).toFixed(1)+'" y="'+(cy-r-r*.32).toFixed(1)+'" width="'+(r*.56).toFixed(1)+'" height="'+(r*.36).toFixed(1)+'" rx="2" fill="#d4a017" stroke="#9a7208" stroke-width="1"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="url(#b-'+col+')"/><ellipse cx="'+(cx-r*.35).toFixed(1)+'" cy="'+(cy-r*.4).toFixed(1)+'" rx="'+(r*.28).toFixed(1)+'" ry="'+(r*.16).toFixed(1)+'" fill="#fff" opacity=".75" transform="rotate(-30 '+(cx-r*.35).toFixed(1)+' '+(cy-r*.4).toFixed(1)+')"/>'}
@@ -244,9 +299,10 @@ function sleigh(){if(!S.won||reduce)return'';const p=((tick-wonTick-110)%1200)/4
      '<circle cx="107" cy="-9" r="4.5" fill="'+c+'"/><circle cx="97" cy="-9" r="4.6" fill="'+c+'"/><circle cx="96.5" cy="-15.5" r="2.6" fill="'+c+'"/><path d="M94 -17 L99 -17 L101 -22 Z" fill="'+c+'"/><path d="M93 -9 L86 -5" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round"/>';
   return g+'</g>'}
 function objSvg(k,x,hy,str){const T=S.T,o=T.objs[k],w=T.w[k],sz0=20+sizeW(o)*6,cy0=hy+str+sz0*.5+2,e=S.won?glideE():0,a=treePt(ANCH[k%ANCH.length],1+ZT*e),pin=T.pins.includes(k);
-  const sz=sz0*(1-.18*e)*(1+ZT*e),X=x+(a[0]-x)*e,cy=cy0+(a[1]-cy0)*e,fade=(1-e).toFixed(2),lab=isMyst(o)&&!S.won?'?':w;
-  const body=isMyst(o)?mystSvg(X,cy,sz*.4,lab):isBall(o)?ballSvg(ballCol(o),X,cy,sz*.4):'<text x="'+X.toFixed(1)+'" y="'+(cy+sz*.35).toFixed(1)+'" font-size="'+sz.toFixed(1)+'" text-anchor="middle" class="em">'+o[0]+'</text>';
-  return '<g class="obj'+(pin?' pin':'')+'" data-o="'+k+'"><line x1="'+x+'" y1="'+hy+'" x2="'+x+'" y2="'+(cy0-sz0*.42)+'" stroke="#d4a017" stroke-width="1.2" opacity="'+fade+'"/>'+body+'<g opacity="'+fade+'">'+badge(X+sz*.36,cy+sz*.3,lab)+(pin?bow(x,hy):'')+'</g>'+(S.won?'':'<rect x="'+(x-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(str+sz+6)+'" fill="transparent"/>')+'</g>'}
+  const sz=sz0*(1-.18*e)*(1+ZT*e),X=x+(a[0]-x)*e,cy=cy0+(a[1]-cy0)*e,fade=(1-e).toFixed(2),lab=isMyst(o)&&!S.won&&!revealed()?'?':w,pop=isMyst(o)&&!reduce?Math.max(0,1-(tick-S.flipT)/45):0;
+  const body=isMyst(o)?mystSvg(X,cy,sz*.4*(1+.35*Math.sin(pop*Math.PI)),lab):isBall(o)?ballSvg(ballCol(o),X,cy,sz*.4):'<text x="'+X.toFixed(1)+'" y="'+(cy+sz*.35).toFixed(1)+'" font-size="'+sz.toFixed(1)+'" text-anchor="middle" class="em">'+o[0]+'</text>';
+  const onTree=S.won&&e>0?'<ellipse cx="'+(X+sz*.16).toFixed(1)+'" cy="'+(cy+sz*.2).toFixed(1)+'" rx="'+(sz*.62).toFixed(1)+'" ry="'+(sz*.55).toFixed(1)+'" fill="url(#oShadow)" opacity="'+e.toFixed(2)+'"/><line x1="'+X.toFixed(1)+'" y1="'+(cy-sz*.42).toFixed(1)+'" x2="'+X.toFixed(1)+'" y2="'+(cy-sz*.42-8).toFixed(1)+'" stroke="#e0b84a" stroke-width="1.1" opacity="'+e.toFixed(2)+'"/>':'';
+  return '<g class="obj'+(pin?' pin':'')+'" data-o="'+k+'">'+onTree+'<line x1="'+x+'" y1="'+hy+'" x2="'+x+'" y2="'+(cy0-sz0*.42)+'" stroke="#d4a017" stroke-width="1.2" opacity="'+fade+'"/>'+body+'<g opacity="'+fade+'">'+badge(X+sz*.36,cy+sz*.3,lab)+(pin?bow(x,hy):'')+'</g>'+(S.won?'':'<rect x="'+(x-sz/2)+'" y="'+hy+'" width="'+sz+'" height="'+(str+sz+6)+'" fill="transparent"/>')+'</g>'}
 // live readout drawn in the window, just above each branch's hanging point (nothing ever hangs there)
 function pill(cx,cy,s,lower){if(lower&&s.n===0)return'';
   const L=fmtSide(s.l,s.ml),R=fmtSide(s.r,s.mr),lvl=s.tq===0&&(!lower||s.n>=2),cw=6.4,wd=(L.length+R.length)*cw+34;
@@ -256,16 +312,19 @@ function pill(cx,cy,s,lower){if(lower&&s.n===0)return'';
     '<text x="'+(cx-9).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12" font-weight="'+fw(-1)+'" text-anchor="end" fill="'+col(-1)+'" font-family="Fredoka,Inter,sans-serif">'+L+'</text>'+
     '<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="'+(lvl?'#fff':'#b39b6a')+'" font-family="Inter,sans-serif">'+mid+'</text>'+
     '<text x="'+(cx+9).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12" font-weight="'+fw(1)+'" text-anchor="start" fill="'+col(1)+'" font-family="Fredoka,Inter,sans-serif">'+R+'</text></g>'}
+function setupSvg(){if($('bgL'))return;$('svg').innerHTML=DEFS2+'<defs>'+TREE_DEFS+'</defs><g id="bgL"></g><g id="trL" style="display:none"><g id="trArt"></g><g id="trLit"></g></g><g id="mobL"></g>'}
 function draw(){
   const T=S.T,occ={};S.place.forEach((p,k)=>{if(p)occ[p[0]+':'+p[1]]=k});const tgt=S.sel!==null&&!S.won;
-  const ze=S.won?glideE():0;let h=DEFS2+zoomG(1+ZB*ze,200,170)+SCENE;SNOW.forEach((f,i)=>{const y=(f[1]+tick*.02*f[2])%440-6,x=f[0]+Math.sin(tick*.008+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
-  h+=sleigh()+FRAME+'</g>'+zoomG(1+ZT*ze,200,20)+treeLayer(Math.min(1,winT*1.6))+'</g>';
+  setupSvg();const ze=S.won?glideE():0;let h=zoomG(1+ZB*ze,200,170)+SCENE;SNOW.forEach((f,i)=>{const y=(f[1]+tick*.02*f[2])%440-6,x=f[0]+Math.sin(tick*.008+i)*6;h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+f[3]+'" fill="#fff" opacity="'+(.45+f[3]*.15).toFixed(2)+'"/>'});
+  h+=sleigh()+FRAME+'</g>';$('bgL').innerHTML=h;h='';
+  const ta=Math.min(1,winT*1.6),tl=$('trL');
+  if(ta>0){if(!$('trArt').firstChild)$('trArt').innerHTML=treeTag();const z=1+ZT*ze;tl.setAttribute('transform','translate(200 20) scale('+z.toFixed(4)+') translate(-200 -20)');tl.setAttribute('opacity',ta.toFixed(2));tl.style.display='';$('trLit').innerHTML=treeLights()}else tl.style.display='none';
   const ha=slotPt('t',T.ha),hb=slotPt('t',T.hb),pa=pivot('a'),pb=pivot('b');
   const mob=S.won?(1-glideE()):1;h+='<g opacity="'+mob.toFixed(2)+'">';
   h+='<line x1="'+PT[0]+'" y1="0" x2="'+PT[0]+'" y2="'+PT[1]+'" stroke="#d4a017" stroke-width="1.5"/>';
   h+='<line x1="'+ha[0]+'" y1="'+ha[1]+'" x2="'+pa[0]+'" y2="'+pa[1]+'" stroke="#d4a017" stroke-width="1.5"/><line x1="'+hb[0]+'" y1="'+hb[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'" stroke="#d4a017" stroke-width="1.5"/>';
   h+=branch('t',4.5*SPT)+branch('a',2.6*SPS)+branch('b',2.6*SPS);
-  const nums=(bar,slots)=>slots.forEach(x=>{const q=slotPt(bar,x);h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="7.5" fill="#fdf6e3"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#1b2a1f" font-family="Inter">'+Math.abs(x)+'</text>'});
+  const nums=(bar,slots)=>slots.forEach(x=>{const q=slotPt(bar,x);h+='<text x="'+q[0].toFixed(1)+'" y="'+(q[1]-7).toFixed(1)+'" font-size="11" font-weight="600" text-anchor="middle" fill="#f4ecd8" fill-opacity=".78" stroke="#0b1633" stroke-width="2.6" stroke-opacity=".7" paint-order="stroke" font-family="Inter,sans-serif">'+Math.abs(x)+'</text>'});
   nums('t',TOPS);nums('a',SUBS);nums('b',SUBS);
   [PT,pa,pb].forEach(p=>h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#d4a017"/>');
   h+='</g>';
@@ -274,7 +333,7 @@ function draw(){
     else if(!S.won)h+='<g class="hook" data-b="'+bar+'" data-x="'+x+'"><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="15" fill="transparent"/><circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="4.5" fill="#fdf6e3" stroke="#d4a017" stroke-width="2"/>'+(tgt?'<circle cx="'+q[0]+'" cy="'+(hy+5)+'" r="10" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 3"/>':'')+'</g>'});
   hooks('t',TOPS);hooks('a',SUBS);hooks('b',SUBS);
   if(!S.won){const st=barState(T,S.place);h+=pill(PT[0],PT[1]-36,st.t,false)+pill(pa[0],pa[1]-32,st.a,true)+pill(pb[0],pb[1]-32,st.b,true)}
-  $('svg').innerHTML=h;
+  $('mobL').innerHTML=h;
 }
 function loop(){cancelAnimationFrame(raf);
   // a branch carrying the mystery tilts by a fixed amount, so the angle shows only which side is heavier, never by how much
@@ -285,8 +344,8 @@ function loop(){cancelAnimationFrame(raf);
 function render(){
   const T=S.T,free=T.objs.map((o,k)=>k).filter(k=>!S.place[k]);
   $('tray').innerHTML=free.length?free.map(k=>{const o=T.objs[k],w=T.w[k],sw=sizeW(o),m=isMyst(o);
-    const pic=m?'<svg width="'+(22+sw*6)+'" height="'+(22+sw*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+mystSvg(0,0,17,'?').replace(/url\(#b-/,'url(#tb-')+'</svg>':isBall(o)?'<svg width="'+(22+w*6)+'" height="'+(22+w*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+ballSvg(ballCol(o),0,0,17).replace(/url\(#b-/,'url(#tb-')+'</svg>':'<span class="em" style="font-size:'+(20+w*5)+'px;line-height:1">'+o[0]+'</span>';
-    return '<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="'+(m?'Mystery bauble, weight unknown':'Ornament, weight '+w)+'">'+pic+'<b class="wb">'+(m?'?':w)+'</b></button>'}).join(''):'<span class="hint" style="margin:0">All seven ornaments are hung.</span>';
+    const pic=m?'<svg width="'+(22+sw*6)+'" height="'+(22+sw*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+mystSvg(0,0,17,revealed()?w:'?').replace(/url\(#b-/,'url(#tb-')+'</svg>':isBall(o)?'<svg width="'+(22+w*6)+'" height="'+(22+w*6)+'" viewBox="-20 -24 40 44" aria-hidden="true">'+ballSvg(ballCol(o),0,0,17).replace(/url\(#b-/,'url(#tb-')+'</svg>':'<span class="em" style="font-size:'+(20+w*5)+'px;line-height:1">'+o[0]+'</span>';
+    return '<button type="button" class="ob'+(S.sel===k?' sel':'')+'" data-o="'+k+'" aria-label="'+(m&&!revealed()?'Mystery bauble, weight unknown':m?'Mystery bauble, weight '+w:'Ornament, weight '+w)+'">'+pic+'<b class="wb">'+(m&&!revealed()?'?':w)+'</b></button>'}).join(''):'<span class="hint" style="margin:0">All seven ornaments are hung.</span>';
   const st=barState(T,S.place),line=(nm,s,lower)=>'<div>'+nm+': left <b>'+fmtSide(s.l,s.ml)+'</b> · right <b>'+fmtSide(s.r,s.mr)+'</b> · '+(lower&&s.n<2?'needs 2+ ornaments':(s.tq===0?'<b class="ok">level ✓</b>':'heavier on the '+(s.tq<0?'left':'right')))+'</div>';
   $('read').innerHTML=line('Top branch',st.t,false)+line('Left branch',st.a,true)+line('Right branch',st.b,true);
   $('hint').textContent=S.won?'Merry Christmas! 🎄':S.msg?S.msg:S.sel!==null?(isMyst(T.objs[S.sel])?'Hang the mystery bauble and watch which way the branch tips.':'Now tap an empty hook (dashed ring).'):free.length?'Tap an ornament, then a hook.':'Everything is hung, but not every branch is level yet.';
@@ -296,7 +355,7 @@ function render(){
 }
 // the share never reveals the mystery's weight: everyone gets the same puzzle today
 const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nCracked the ❔ and lit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isMyst(o)?'❔':isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('');
-function after(){if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0;wonTick=tick}store[S.n]={place:S.place,moves:S.moves,won:S.won};save();render()}
+function after(){if(!S.won&&observe()){S.flipT=tick;S.msg='Worked it out: the ❔ weighs '+S.T.w[S.T.mk]+'!'}if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0;wonTick=tick;S.cand=[S.T.w[S.T.mk]]}store[S.n]={place:S.place,moves:S.moves,won:S.won,cand:S.cand};save();render()}
 $('svg').addEventListener('pointerdown',e=>{if(S.won)return;S.msg='';
   const o=e.target.closest('.obj');if(o){e.preventDefault();if(o.classList.contains('pin')){S.msg='That one is tied on with a bow and stays put.';render();return}const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
   const hk=e.target.closest('.hook');if(hk&&S.sel!==null){e.preventDefault();S.place[S.sel]=[hk.dataset.b,+hk.dataset.x];S.sel=null;S.moves++;after()}});
@@ -306,6 +365,7 @@ $('reset').addEventListener('click',()=>{if(S.won)return;S.place=startPlace(S.T)
 $('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
 init(TODAY);
+setTimeout(prepTree,400);
 }
 </script>
 </body>
