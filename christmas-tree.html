@@ -376,13 +376,15 @@ function render(){
   $('read').innerHTML=line('Top branch',st.t,false)+line('Left branch',st.a,true)+line('Right branch',st.b,true);
   $('hint').textContent=S.won?'Merry Christmas! 🎄':S.msg?S.msg:S.sel!==null?(isMyst(T.objs[S.sel])?'Hang the mystery bauble and watch which way the branch tips.':'Now tap an empty hook (dashed ring).'):free.length?'Tap an ornament, then a hook.':'Everything is hung, but not every branch is level yet.';
   $('moves').textContent=S.moves;$('reset').disabled=S.won;
-  $('win').innerHTML=S.won?'<div class="winbox"><h2>The tree is lit! ✨</h2><p>All three branches balanced in '+S.moves+' moves. The mystery bauble weighed <b>'+T.w[T.mk]+'</b>.</p><div class="ctrl"><button class="btn main" id="cp" type="button">Copy result</button></div><pre>'+share()+'</pre></div>':'';
+  $('win').innerHTML=S.won?'<div class="winbox"><h2>The tree is lit! ✨</h2><p>All three branches balanced in '+S.moves+' moves. The mystery bauble weighed <b>'+T.w[T.mk]+'</b>.</p><div class="ctrl"><button class="btn main" id="sh" type="button">Share result</button><button class="btn" id="cp" type="button">Copy</button></div><pre>'+share()+'</pre></div>':'';
   // friends see today and earlier days only; add ?test to the address to see every day (for play-testing)
   const last=TEST?Math.max(13,TODAY):TODAY;$('archT').textContent=TEST?'Test build: all days':'Earlier puzzles';$('chips').parentNode.hidden=!TEST&&TODAY===0;
   let ch='';for(let i=0;i<=last;i++)ch+='<button type="button" class="chip'+(i===S.n?' on':'')+'" data-n="'+i+'">#'+(i+1)+(store[i]&&store[i].won?' ✓':'')+'</button>';$('chips').innerHTML=ch;
 }
 // the share never reveals the mystery's weight: everyone gets the same puzzle today
-const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nCracked the ❔ and lit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isMyst(o)?'❔':isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('');
+// the link always points at the front page, so friends land on today's puzzle
+const HOME=/^https?:/.test(location.protocol)?new URL('./',location.href).href:'https://neutinamu-labs.github.io/puzzle-lab/';
+const share=()=>'Christmas Tree #'+(S.n+1)+' 🎄\nCracked the ❔ and lit up in '+S.moves+' moves ✨\n'+S.T.objs.map(o=>isMyst(o)?'❔':isBall(o)?BALL_EMOJI[ballCol(o)]:o[0]).join('')+'\nCan you crack it in fewer?\n'+HOME;
 function after(){if(!S.won&&observe()){S.flipT=tick;S.msg='Worked it out: the ❔ weighs '+S.T.w[S.T.mk]+'!'}if(solved(S.T,S.place)&&!S.won){S.won=true;S.sel=null;winT=0;wonTick=tick;S.cand=[S.T.w[S.T.mk]]}store[S.n]={place:S.place,moves:S.moves,won:S.won,cand:S.cand};save();render()}
 $('svg').addEventListener('pointerdown',e=>{if(S.won)return;S.msg='';
   const o=e.target.closest('.obj');if(o){e.preventDefault();if(o.classList.contains('pin')){S.msg='That one is tied on with a bow and stays put.';render();return}const k=+o.dataset.o;S.place[k]=null;S.sel=k;after();return}
@@ -390,7 +392,11 @@ $('svg').addEventListener('pointerdown',e=>{if(S.won)return;S.msg='';
 $('tray').addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b||S.won)return;S.msg='';const k=+b.dataset.o;S.sel=S.sel===k?null:k;render()});
 // moves keep counting after a reset, so taking things down can't be used to dodge the count
 $('reset').addEventListener('click',()=>{if(S.won)return;S.place=startPlace(S.T);S.sel=null;S.msg='';after()});
-$('win').addEventListener('click',e=>{if(!e.target.closest('#cp'))return;const b=$('cp');try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}});
+// Share opens the phone's share sheet (KakaoTalk, WhatsApp, Messages…); where there is none, it copies instead
+const copyRes=b=>{try{navigator.clipboard.writeText(share()).then(()=>b.textContent='Copied ✓',()=>b.textContent='Select the text to copy')}catch(err){b.textContent='Select the text to copy'}};
+$('win').addEventListener('click',e=>{const sh=e.target.closest('#sh'),cp=e.target.closest('#cp');
+  if(cp)return copyRes(cp);
+  if(sh){if(navigator.share){navigator.share({text:share()}).catch(err=>{if(err&&err.name!=='AbortError')copyRes(sh)})}else copyRes(sh)}});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){init(+c.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}});
 init(TODAY);
 setTimeout(prepTree,400);
